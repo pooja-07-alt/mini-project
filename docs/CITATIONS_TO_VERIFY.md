@@ -17,8 +17,8 @@
 | **C-04** | Minimum catchment area ($\ge 1.0\text{ km}^2$) | `config.yaml` (line 59)<br>`src/constraints.py` (line 77)<br>`DECISIONS.md` (D-10) | IMSD check dam siting guidelines | Verify minimum contributing watershed area required for check dam storage efficiency in dry/semi-arid taluks. |
 | **C-05** | Maximum valley width ($\le 120.0\text{ m}$) | `config.yaml` (line 60)<br>`src/constraints.py` (line 78)<br>`DECISIONS.md` (D-10) | Minor Irrigation design standard | Check economic crest length threshold for minor check dams versus major barrages. |
 | **C-06** | Settlement buffer ($\ge 150\text{ m}$) | `config.yaml` (line 65)<br>`src/constraints.py` (line 82)<br>`DECISIONS.md` (D-10) | Disaster management & backwater inundation safety norms | Confirm statutory or standard engineering safety setback from habitation. |
-| **C-07** | Construction cost proxy using Karnataka DWMS rates | `DECISIONS.md` (D-05)<br>`README.md` (line 125) | Karnataka Department of Watershed Development / DWMS tender data | Check availability of current Public Works Department (PWD) / Watershed Schedule of Rates (SoR). |
-| **C-08** | Synthetic feature statistical distributions | `ARCHITECTURE.md` (line 127)<br>`src/generate_synthetic.py` (line 7) | Calibrated to Karnataka hydrology | Note: The distributions are mathematical approximations for pipeline testing, not field measurements. |
+| **C-07** | Construction cost proxy parameters | `DECISIONS.md` (D-05)<br>`README.md` (line 125)<br>`config.yaml` (`optimization:`) | no source - arbitrary synthetic/assumed value | If real tender schedules (PWD / Watershed SoR) are later obtained, replace the unitless cost proxy. |
+| **C-08** | Synthetic feature statistical distributions | `ARCHITECTURE.md` (line 127)<br>`src/generate_synthetic.py` (line 7) | no source - arbitrary synthetic/assumed value (arbitrary synthetic values for pipeline testing) | Note: The distributions are arbitrary synthetic values for pipeline testing, not field measurements. |
 
 ---
 

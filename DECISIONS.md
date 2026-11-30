@@ -309,7 +309,7 @@ The target is set by `synthetic_v2.target_positive_rate = 0.30`.
 | :--- | ---: | ---: | :---: |
 | Raw v2 (3 000 sites, ahp_aligned) | 3000 | 436 | 0.1453 |
 | Post-constraint candidates (ahp_aligned) | 563 | 169 | 0.3002 |
-| Post-constraint candidates (ahp_misaligned) | 563 | ~169 | ~0.30 |
+| Post-constraint candidates (ahp_misaligned) | 563 | 168 | 0.2984 |
 
 **Status:** SYNTHETIC - pipeline test, not a real finding.
 
@@ -330,6 +330,18 @@ In the Step 5c benchmark, fold-mean AUC-ROC for RF ML-only and XGB ML-only diffe
 No fixed 70/30 or similar blend was found in the codebase. The `agreement:` block in `config.yaml` previously contained only class label strings. The agreement map uses a threshold-based classification (top X% separately for each score) rather than any weighted average. This design choice is intentional: a threshold-based crossing of two independent lines of evidence is more robust and interpretable than a fixed linear blend whose weights would need to be justified separately.
 
 **Status:** SYNTHETIC - pipeline test, not a real finding.
+
+---
+
+### D-19: Keeping `dist_to_road_m` and `cropland_fraction_upstream` in Both Suitability and Objectives (Step 6b)
+
+**Context:**
+As first noted in D-13, `dist_to_road_m` and `cropland_fraction_upstream` appear in both the suitability scoring stage (AHP and ML features) and the Step 7 optimization objectives (`cost_proxy` and `submerged_cropland_ha`).
+
+**Decision:**
+Keep both features in both stages for pipeline continuity, and explicitly **document this as a limitation**: sites close to roads or with high upstream cropland can be rewarded during suitability filtering and again penalized or rewarded during multi-objective trade-off ranking.
+
+**Status:** Documented limitation (applies to both synthetic and real-data stages unless explicitly separated later).
 
 ---
 

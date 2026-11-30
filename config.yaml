@@ -179,6 +179,7 @@ ml:
 agreement:
   top_percentile: 0.30 # Top 30% by score defines "high" category; tested at 20% and 40% in sensitivity table
   ml_source: "rf_ml_only"  # RF vs XGBoost differ by < fold-std; RF is convention, not performance claim (D-18)
+  wilson_z: 1.96           # z-score for 95% Wilson score confidence interval
   classes:
     both_high: "both_high"
     ml_only_high: "ml_only_high"

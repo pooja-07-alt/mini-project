@@ -497,6 +497,8 @@ def run_scenario_comparison(config: Optional[dict] = None) -> pd.DataFrame:
 
     scenarios = ["ahp_aligned", "ahp_misaligned"]
     all_scenario_rows = []
+    scen_fold_aucs = {}
+    scen_prevalence = {}
 
     print("\n" + "=" * 65)
     print("STAGE 1b - STEP 5b: SENSITIVITY SCENARIO COMPARISON (ALIGNED VS MISALIGNED)")
@@ -508,6 +510,10 @@ def run_scenario_comparison(config: Optional[dict] = None) -> pd.DataFrame:
         df_raw = generate_synthetic_dataset_v2(config, scenario=scen)
         # 2. Hard constraints
         candidates, _ = apply_hard_constraints(df_raw, config)
+        # Record exact post-constraint prevalence
+        n_cand = len(candidates)
+        n_pos = int(candidates["label"].sum())
+        scen_prevalence[scen] = {"n": n_cand, "positives": n_pos, "rate": n_pos / n_cand}
         # 3. AHP score
         scorer = AHPScorer(config=config)
         candidates["ahp_score"] = scorer.score(candidates)
@@ -538,11 +544,13 @@ def run_scenario_comparison(config: Optional[dict] = None) -> pd.DataFrame:
             ("XGB + ahp_score", "XGB + ahp_score"),
         ]
 
+        scen_fold_aucs[scen] = {}
         y_all = eval_df["label"].values
         for method_label, col_name in methods:
             fold_df, oof_binary = evaluate_method_per_fold(
                 eval_df, score_col=col_name, method_name=method_label
             )
+            scen_fold_aucs[scen][method_label] = fold_df[["fold", "holdout_block", "auc_roc"]].copy()
             scores_all = eval_df[col_name].values
             pooled_auc = roc_auc_score(y_all, scores_all)
             pooled_pr = average_precision_score(y_all, scores_all)
@@ -560,6 +568,39 @@ def run_scenario_comparison(config: Optional[dict] = None) -> pd.DataFrame:
                 "raw_pr_std": fold_df["pr_auc"].std(),
             })
 
+    # ── Paired per-fold gap table: AHP-only minus RF ML-only & XGB ML-only ───
+    paired_rows = []
+    paired_summary = {}
+    for scen in scenarios:
+        f_ahp = scen_fold_aucs[scen]["AHP-only"]
+        f_rf = scen_fold_aucs[scen]["RF ML-only"]
+        f_xgb = scen_fold_aucs[scen]["XGB ML-only"]
+        gaps_rf = f_ahp["auc_roc"].values - f_rf["auc_roc"].values
+        gaps_xgb = f_ahp["auc_roc"].values - f_xgb["auc_roc"].values
+        for idx in range(len(f_ahp)):
+            paired_rows.append({
+                "scenario": scen,
+                "fold": int(f_ahp["fold"].iloc[idx]),
+                "holdout_block": int(f_ahp["holdout_block"].iloc[idx]),
+                "ahp_auc": round(float(f_ahp["auc_roc"].iloc[idx]), 4),
+                "rf_ml_auc": round(float(f_rf["auc_roc"].iloc[idx]), 4),
+                "xgb_ml_auc": round(float(f_xgb["auc_roc"].iloc[idx]), 4),
+                "ahp_minus_rf": round(float(gaps_rf[idx]), 4),
+                "ahp_minus_xgb": round(float(gaps_xgb[idx]), 4),
+            })
+        paired_summary[scen] = {
+            "mean_gap_rf": float(np.mean(gaps_rf)),
+            "ahp_better_rf_folds": int(np.sum(gaps_rf > 0)),
+            "mean_gap_xgb": float(np.mean(gaps_xgb)),
+            "ahp_better_xgb_folds": int(np.sum(gaps_xgb > 0)),
+            "n_folds": len(f_ahp),
+        }
+
+    df_paired = pd.DataFrame(paired_rows)
+    paired_csv = project_root / "outputs" / "stage1b_scenario_paired_gap.csv"
+    df_paired.to_csv(paired_csv, index=False)
+    print(f"\n✅ Paired scenario gap table saved to: {paired_csv.name}")
+
     df_scenario = pd.DataFrame(all_scenario_rows)
     csv_path = project_root / config["paths"].get("scenario_comparison_csv", "outputs/stage1b_scenario_comparison.csv")
     md_path = csv_path.with_suffix(".md")
@@ -576,32 +617,45 @@ def run_scenario_comparison(config: Optional[dict] = None) -> pd.DataFrame:
             return float("nan")
         return float(rows[col].values[0])
 
-    aligned_ahp_mean   = _get("ahp_aligned",   "AHP-only",      "raw_auc_mean")
-    aligned_ahp_std    = _get("ahp_aligned",   "AHP-only",      "raw_auc_std")
-    aligned_rf_mean    = _get("ahp_aligned",   "RF ML-only",    "raw_auc_mean")
-    aligned_rf_std     = _get("ahp_aligned",   "RF ML-only",    "raw_auc_std")
-    misaligned_ahp_mean= _get("ahp_misaligned","AHP-only",      "raw_auc_mean")
-    misaligned_ahp_std = _get("ahp_misaligned","AHP-only",      "raw_auc_std")
-    misaligned_rf_mean = _get("ahp_misaligned","RF ML-only",    "raw_auc_mean")
-    misaligned_rf_std  = _get("ahp_misaligned","RF ML-only",    "raw_auc_std")
+    aligned_ahp_mean    = _get("ahp_aligned",   "AHP-only",    "raw_auc_mean")
+    aligned_ahp_std     = _get("ahp_aligned",   "AHP-only",    "raw_auc_std")
+    aligned_rf_mean     = _get("ahp_aligned",   "RF ML-only",  "raw_auc_mean")
+    aligned_rf_std      = _get("ahp_aligned",   "RF ML-only",  "raw_auc_std")
+    aligned_xgb_mean    = _get("ahp_aligned",   "XGB ML-only", "raw_auc_mean")
+    aligned_xgb_std     = _get("ahp_aligned",   "XGB ML-only", "raw_auc_std")
 
-    # Drop across the scenario (using fold-mean only, not pooled)
-    ahp_drop   = aligned_ahp_mean - misaligned_ahp_mean
-    rf_scenDiff = misaligned_rf_mean - aligned_rf_mean
+    misaligned_ahp_mean = _get("ahp_misaligned","AHP-only",    "raw_auc_mean")
+    misaligned_ahp_std  = _get("ahp_misaligned","AHP-only",    "raw_auc_std")
+    misaligned_rf_mean  = _get("ahp_misaligned","RF ML-only",  "raw_auc_mean")
+    misaligned_rf_std   = _get("ahp_misaligned","RF ML-only",  "raw_auc_std")
+    misaligned_xgb_mean = _get("ahp_misaligned","XGB ML-only", "raw_auc_mean")
+    misaligned_xgb_std  = _get("ahp_misaligned","XGB ML-only", "raw_auc_std")
+
+    # Drop/diff across the scenario (using fold-mean only, not pooled)
+    ahp_drop     = aligned_ahp_mean - misaligned_ahp_mean
+    rf_scen_diff = misaligned_rf_mean - aligned_rf_mean
+    xgb_scen_diff = misaligned_xgb_mean - aligned_xgb_mean
 
     # Rule: only state "better" / "worse" when delta > fold std
-    larger_ahp_drop  = abs(ahp_drop)   > max(aligned_ahp_std, misaligned_ahp_std)
-    rf_scen_notable  = abs(rf_scenDiff) > max(aligned_rf_std,  misaligned_rf_std)
+    larger_ahp_drop = abs(ahp_drop)      > max(aligned_ahp_std, misaligned_ahp_std)
+    rf_scen_notable = abs(rf_scen_diff)  > max(aligned_rf_std,  misaligned_rf_std)
+    xgb_scen_notable = abs(xgb_scen_diff) > max(aligned_xgb_std, misaligned_xgb_std)
 
     def _verdict(cond, pos_label, neg_label):
         return pos_label if cond else neg_label
+
+    p_al = scen_prevalence["ahp_aligned"]
+    p_ms = scen_prevalence["ahp_misaligned"]
+    pg_al = paired_summary["ahp_aligned"]
+    pg_ms = paired_summary["ahp_misaligned"]
 
     md_text = [
         "# Stage 1b Scenario Comparison: AHP-Aligned vs. AHP-Misaligned",
         "",
         "> **Notice:** SYNTHETIC - pipeline test, not a real finding.",
         "> Tests sensitivity of hybrid and ML-only approaches to misspecified expert weights.",
-        "> Both scenarios use the same 30% post-constraint positive rate (calibrated intercepts).",
+        f"> Exact post-constraint prevalence: `ahp_aligned` = {p_al['positives']}/{p_al['n']} ({p_al['rate']:.4f}), "
+        f"`ahp_misaligned` = {p_ms['positives']}/{p_ms['n']} ({p_ms['rate']:.4f}).",
         "> Comparisons use **fold-mean AUC-ROC only**. Pooled values are shown in the table but",
         "> are NOT used in the narrative below, to avoid mixing evaluation scopes.",
         "",
@@ -610,26 +664,33 @@ def run_scenario_comparison(config: Optional[dict] = None) -> pd.DataFrame:
         "## Scenario Comparison (fold-mean AUC-ROC)",
         "",
         "### AHP-only across scenarios",
-        f"- ahp_aligned:    fold-mean AUC = {aligned_ahp_mean:.3f} ± {aligned_ahp_std:.3f}",
-        f"- ahp_misaligned: fold-mean AUC = {misaligned_ahp_mean:.3f} ± {misaligned_ahp_std:.3f}",
+        f"- `ahp_aligned`:    fold-mean AUC = {aligned_ahp_mean:.3f} ± {aligned_ahp_std:.3f}",
+        f"- `ahp_misaligned`: fold-mean AUC = {misaligned_ahp_mean:.3f} ± {misaligned_ahp_std:.3f}",
         f"- Scenario drop: {ahp_drop:+.3f}  (fold std range: {aligned_ahp_std:.3f}–{misaligned_ahp_std:.3f})",
         f"- **Assessment:** The drop ({ahp_drop:+.3f}) is "
         + _verdict(larger_ahp_drop,
                    "LARGER than the fold std — this is a consistent pattern across scenarios.",
-                   "SMALLER than the fold-to-fold std — do NOT call the aligned scenario meaningfully better than misaligned for AHP-only on this basis."),
+                   "SMALLER than the fold-to-fold std (0.085–0.101) — this pattern is **suggestive, not established**, and we do NOT call the aligned scenario meaningfully better than misaligned on this basis."),
         "",
-        "### RF ML-only across scenarios",
-        f"- ahp_aligned:    fold-mean AUC = {aligned_rf_mean:.3f} ± {aligned_rf_std:.3f}",
-        f"- ahp_misaligned: fold-mean AUC = {misaligned_rf_mean:.3f} ± {misaligned_rf_std:.3f}",
-        f"- Scenario difference: {rf_scenDiff:+.3f}  (fold std range: {aligned_rf_std:.3f}–{misaligned_rf_std:.3f})",
-        f"- **Assessment:** The scenario difference ({rf_scenDiff:+.3f}) is "
-        + _verdict(rf_scen_notable,
-                   "LARGER than the fold std — ML adapts to both scenarios but performance differs by scenario.",
-                   "SMALLER than the fold-to-fold std — no clear scenario effect on RF ML-only on this basis."),
+        "### RF ML-only and XGB ML-only across scenarios",
+        f"- `RF ML-only`:  `ahp_aligned` = {aligned_rf_mean:.3f} ± {aligned_rf_std:.3f} vs `ahp_misaligned` = {misaligned_rf_mean:.3f} ± {misaligned_rf_std:.3f} (diff = {rf_scen_diff:+.3f}; fold std range: {aligned_rf_std:.3f}–{misaligned_rf_std:.3f})",
+        f"- `XGB ML-only`: `ahp_aligned` = {aligned_xgb_mean:.3f} ± {aligned_xgb_std:.3f} vs `ahp_misaligned` = {misaligned_xgb_mean:.3f} ± {misaligned_xgb_std:.3f} (diff = {xgb_scen_diff:+.3f}; fold std range: {aligned_xgb_std:.3f}–{misaligned_xgb_std:.3f})",
+        f"- **Assessment:** For RF ML-only, the difference ({rf_scen_diff:+.3f}) is "
+        + _verdict(rf_scen_notable, "LARGER than the fold std.", "SMALLER than the fold-to-fold std — suggestive, not established.")
+        + f" For XGB ML-only, the difference ({xgb_scen_diff:+.3f}) is "
+        + _verdict(xgb_scen_notable, "LARGER than the fold std.", "SMALLER than the fold-to-fold std — suggestive, not established."),
+        "",
+        "## Paired Per-Fold Gap (AHP-only minus ML-only)",
+        f"- Saved per-fold table: `outputs/stage1b_scenario_paired_gap.csv`",
+        f"- `ahp_aligned`:    mean(AHP - RF) = {pg_al['mean_gap_rf']:+.4f} (AHP > RF in {pg_al['ahp_better_rf_folds']}/{pg_al['n_folds']} folds); "
+        f"mean(AHP - XGB) = {pg_al['mean_gap_xgb']:+.4f} (AHP > XGB in {pg_al['ahp_better_xgb_folds']}/{pg_al['n_folds']} folds).",
+        f"- `ahp_misaligned`: mean(AHP - RF) = {pg_ms['mean_gap_rf']:+.4f} (AHP > RF in {pg_ms['ahp_better_rf_folds']}/{pg_ms['n_folds']} folds); "
+        f"mean(AHP - XGB) = {pg_ms['mean_gap_xgb']:+.4f} (AHP > XGB in {pg_ms['ahp_better_xgb_folds']}/{pg_ms['n_folds']} folds).",
+        "- **Careful interpretation:** In `ahp_aligned`, AHP-only and ML-only sit within fold-to-fold noise of each other, whereas in `ahp_misaligned`, AHP-only trails both ML-only models on average across folds, though fold-level gaps still vary across the 8 spatial blocks so the contrast remains suggestive rather than conclusive on synthetic data.",
         "",
         "## Why This Matters",
         "- **8 synthetic folds on 563 sites.** These numbers test pipeline mechanics, not real-world findings.",
-        "- **Both scenarios are calibrated to 30% prevalence** so AUC-ROC comparisons between scenarios are fair.",
+        "- **Both scenarios are calibrated near 30% prevalence** so AUC-ROC and PR-AUC comparisons between scenarios are fair.",
         "- **In real data:** Whether expert AHP weights align with ground truth is unknown *a priori*.",
         "  Running this code on real Karnataka spatial data (Stage 6) will give the empirical answer.",
         "- **No method is called 'better'** unless the fold-mean delta exceeds the fold-to-fold std.",

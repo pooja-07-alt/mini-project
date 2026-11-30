@@ -254,7 +254,7 @@
 | :--- | ---: | ---: | :---: |
 | Raw v2 (3 000 sites, ahp_aligned) | 3000 | 436 | 0.1453 |
 | Post-constraint candidates (ahp_aligned) | 563 | 169 | 0.3002 |
-| Post-constraint candidates (ahp_misaligned) | 563 | ~169 | ~0.30 |
+| Post-constraint candidates (ahp_misaligned) | 563 | 168 | 0.2984 |
 | Old pre-5c post-constraint rate | — | — | 0.588 |
 
 **Updated comparison table (5 methods, 8 spatial folds, prevalence=30%) — SYNTHETIC:**
@@ -300,6 +300,22 @@ Status: SYNTHETIC - pipeline test, not a real finding.
 - Outputs: `stage1b_agreement_sites.csv`, `field_verification.csv`, `docs/data/agreement_sites.geojson` ([lon, lat] order), `stage1b_agreement_map.png`, `stage1b_agreement_sensitivity.csv`.
 
 Documented Decisions D-18 in `DECISIONS.md`.
+Status: SYNTHETIC - pipeline test, not a real finding.
+
+---
+
+### Step 6b: Corrections and Extra Analysis ✅
+
+**Date completed:** 2026-11-30
+
+**What was done:**
+- Fixed `outputs/stage1b_scenario_notes.md`: corrected the AHP drop interpretation to "suggestive, not established" (since 0.075 < fold std 0.085–0.101), replaced vague ML stability wording with actual RF/XGB ML-only fold-mean ± std numbers, and reported exact `ahp_misaligned` prevalence (`168/563 = 0.2984`).
+- Added `outputs/stage1b_scenario_paired_gap.csv`: per-fold `(AHP-only - RF ML-only)` and `(AHP-only - XGB ML-only)` AUC gaps across both scenarios with mean gap and fold counts.
+- Added `outputs/stage1b_single_vs_agreement.csv` and `.md` comparing top-X% by AHP alone, top-X% by ML alone, and `both_high` for X = 20%, 30%, 40% (noting agreement trades recall for precision).
+- Added 95% Wilson score confidence intervals to agreement tables and `stage1b_agreement_sensitivity.csv`, with a spatial-correlation uncertainty caution.
+- Removed speculative wording from `outputs/stage1b_agreement_summary.md` and replaced it with neutral descriptions and Wilson CIs.
+- Updated `docs/CITATIONS_TO_VERIFY.md` (C-07 and C-08 reworded to "no source - arbitrary synthetic/assumed value") and documented D-19 in `DECISIONS.md`.
+
 Status: SYNTHETIC - pipeline test, not a real finding.
 
 ---

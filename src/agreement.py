@@ -111,17 +111,32 @@ def assign_agreement_classes(
     return df_out
 
 
+def wilson_ci(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
+    """
+    Compute the 95% Wilson score confidence interval for a binomial proportion k / n.
+    Note: assumes independent observations; spatially clustered sites have wider true uncertainty.
+    """
+    if n == 0:
+        return (0.0, 0.0)
+    p = k / n
+    denom = 1.0 + (z ** 2) / n
+    center = (p + (z ** 2) / (2.0 * n)) / denom
+    half_width = (z * np.sqrt((p * (1.0 - p) + (z ** 2) / (4.0 * n)) / n)) / denom
+    return (max(0.0, float(center - half_width)), min(1.0, float(center + half_width)))
+
+
 def compute_agreement_stats(
     df: pd.DataFrame,
     top_percentile: float,
     label_col: str = "label",
+    wilson_z: float = 1.96,
 ) -> dict:
     """
     Compute agreement statistics for a given top-X% threshold.
 
     Returns a dict with:
       overall_pos_rate, spearman_rho, spearman_pval, kappa,
-      and per-class stats (count, share, pos_rate, lift).
+      and per-class stats (count, share, positives, pos_rate, ci_95_low, ci_95_high, lift).
     """
     overall_rate = float(df[label_col].mean())
     n_total = len(df)
@@ -136,13 +151,18 @@ def compute_agreement_stats(
     for cls in ["both_high", "ml_only_high", "ahp_only_high", "both_low"]:
         sub = df[df["agreement_class"] == cls]
         cnt = len(sub)
+        pos_cnt = int(sub[label_col].sum()) if cnt > 0 else 0
         share = cnt / n_total
-        pos_rate = float(sub[label_col].mean()) if cnt > 0 else 0.0
+        pos_rate = pos_cnt / cnt if cnt > 0 else 0.0
+        ci_lo, ci_hi = wilson_ci(pos_cnt, cnt, z=wilson_z)
         lift = pos_rate / overall_rate if overall_rate > 0 else 0.0
         per_class[cls] = {
             "count": cnt,
+            "positives": pos_cnt,
             "share": round(share, 4),
             "pos_rate": round(pos_rate, 4),
+            "ci_95_low": round(ci_lo, 4),
+            "ci_95_high": round(ci_hi, 4),
             "lift": round(lift, 3),
         }
 
@@ -158,7 +178,12 @@ def compute_agreement_stats(
     }
 
 
-def build_sensitivity_table(df_base: pd.DataFrame, top_percentiles: list, label_col: str = "label") -> pd.DataFrame:
+def build_sensitivity_table(
+    df_base: pd.DataFrame,
+    top_percentiles: list,
+    label_col: str = "label",
+    wilson_z: float = 1.96,
+) -> pd.DataFrame:
     """
     Build a sensitivity table: for each X in top_percentiles, re-assign classes and compute stats.
     Returns a tidy DataFrame with one row per (X, class).
@@ -166,17 +191,62 @@ def build_sensitivity_table(df_base: pd.DataFrame, top_percentiles: list, label_
     rows = []
     for x in top_percentiles:
         df_x = assign_agreement_classes(df_base, x)
-        stats = compute_agreement_stats(df_x, x, label_col)
+        stats = compute_agreement_stats(df_x, x, label_col, wilson_z=wilson_z)
         for cls, cs in stats["per_class"].items():
             rows.append({
                 "top_percentile": x,
                 "class": cls,
                 "count": cs["count"],
+                "positives": cs["positives"],
                 "share": cs["share"],
                 "pos_rate": cs["pos_rate"],
+                "ci_95_low": cs["ci_95_low"],
+                "ci_95_high": cs["ci_95_high"],
                 "lift": cs["lift"],
                 "spearman_rho": stats["spearman_rho"],
                 "kappa": stats["kappa"],
+            })
+    return pd.DataFrame(rows)
+
+
+def build_single_vs_agreement_table(
+    df_base: pd.DataFrame,
+    top_percentiles: list,
+    label_col: str = "label",
+    wilson_z: float = 1.96,
+) -> pd.DataFrame:
+    """
+    Compare single-score top-X% selection (AHP alone, ML alone) vs agreement (both_high)
+    across X in top_percentiles. Reports n_sites, positives_captured, positive_rate (precision),
+    95% Wilson CI, recall of all positives, and lift.
+    """
+    total_positives = int(df_base[label_col].sum())
+    overall_rate = float(df_base[label_col].mean())
+    rows = []
+    for x in top_percentiles:
+        df_x = assign_agreement_classes(df_base, x)
+        subsets = [
+            ("Top X% by AHP alone", df_x[df_x["ahp_high"]]),
+            ("Top X% by ML alone", df_x[df_x["ml_high"]]),
+            ("Agreement (both_high)", df_x[df_x["agreement_class"] == "both_high"]),
+        ]
+        for strategy, sub in subsets:
+            n_sites = len(sub)
+            pos_cap = int(sub[label_col].sum()) if n_sites > 0 else 0
+            prec = pos_cap / n_sites if n_sites > 0 else 0.0
+            ci_lo, ci_hi = wilson_ci(pos_cap, n_sites, z=wilson_z)
+            rec = pos_cap / total_positives if total_positives > 0 else 0.0
+            lift = prec / overall_rate if overall_rate > 0 else 0.0
+            rows.append({
+                "top_percentile": x,
+                "strategy": strategy,
+                "n_sites": n_sites,
+                "positives_captured": pos_cap,
+                "positive_rate": round(prec, 4),
+                "ci_95_low": round(ci_lo, 4),
+                "ci_95_high": round(ci_hi, 4),
+                "recall": round(rec, 4),
+                "lift": round(lift, 3),
             })
     return pd.DataFrame(rows)
 
@@ -276,6 +346,8 @@ def run_agreement_map(config: Optional[dict] = None) -> pd.DataFrame:
     # Config keys
     top_pct = float(agree_cfg.get("top_percentile", 0.30))
     ml_source = agree_cfg.get("ml_source", "rf_ml_only")
+    wilson_z = float(agree_cfg.get("wilson_z", 1.96))
+    sens_pcts = list(agree_cfg.get("sensitivity_percentiles", [0.20, 0.30, 0.40]))
 
     # Map ml_source label to OOF column name
     ml_col_map = {
@@ -302,7 +374,7 @@ def run_agreement_map(config: Optional[dict] = None) -> pd.DataFrame:
 
     # Assign classes at default top_percentile
     df = assign_agreement_classes(df, top_pct)
-    stats = compute_agreement_stats(df, top_pct)
+    stats = compute_agreement_stats(df, top_pct, wilson_z=wilson_z)
 
     # Print summary
     print(f"\nOverall positive rate: {stats['overall_pos_rate']:.4f}")
@@ -310,7 +382,11 @@ def run_agreement_map(config: Optional[dict] = None) -> pd.DataFrame:
     print(f"Cohen's kappa          = {stats['kappa']:.4f}")
     print("\nPer-class statistics (top {:d}%):".format(int(top_pct * 100)))
     for cls, cs in stats["per_class"].items():
-        print(f"  {cls:<18}: n={cs['count']:4d}  share={cs['share']:.3f}  pos_rate={cs['pos_rate']:.3f}  lift={cs['lift']:.2f}")
+        print(
+            f"  {cls:<18}: n={cs['count']:4d}  share={cs['share']:.3f}  "
+            f"pos_rate={cs['pos_rate']:.3f} [{cs['ci_95_low']:.3f}, {cs['ci_95_high']:.3f}]  "
+            f"lift={cs['lift']:.2f}"
+        )
 
     # ── 1. Save agreement_sites.csv ──────────────────────────────────────────
     agree_csv = project_root / "outputs" / "stage1b_agreement_sites.csv"
@@ -343,11 +419,98 @@ def run_agreement_map(config: Optional[dict] = None) -> pd.DataFrame:
     plot_agreement_map(df, map_png)
 
     # ── 5. Sensitivity table (X = 20%, 30%, 40%) ────────────────────────────
-    sens_df = build_sensitivity_table(df[["site_id", "block_id", "lat", "lon", "label", "ahp_score", "ml_score"]],
-                                      top_percentiles=[0.20, 0.30, 0.40])
+    df_base = df[["site_id", "block_id", "lat", "lon", "label", "ahp_score", "ml_score"]]
+    sens_df = build_sensitivity_table(df_base, top_percentiles=sens_pcts, wilson_z=wilson_z)
     sens_csv = project_root / "outputs" / "stage1b_agreement_sensitivity.csv"
     sens_df.to_csv(sens_csv, index=False)
     print(f"✅ Sensitivity table saved to: {sens_csv.name}")
+
+    # ── 6. Single-score vs Agreement table (X = 20%, 30%, 40%) ──────────────
+    sva_df = build_single_vs_agreement_table(df_base, top_percentiles=sens_pcts, wilson_z=wilson_z)
+    sva_csv = project_root / "outputs" / "stage1b_single_vs_agreement.csv"
+    sva_df.to_csv(sva_csv, index=False)
+    sva_md_path = project_root / "outputs" / "stage1b_single_vs_agreement.md"
+    sva_lines = [
+        "# Single-Score Top-X% vs. Agreement (`both_high`)",
+        "",
+        "> **Notice:** SYNTHETIC - pipeline test, not a real finding.",
+        "> **Caution:** 95% Wilson CIs assume independent observations; sites in the same spatial block are spatially correlated, so true uncertainty is larger.",
+        "",
+        sva_df.to_markdown(index=False),
+        "",
+        "## Key Trade-off Note",
+        "- **Agreement (`both_high`) trades recall for precision:** requiring a site to fall in the top X% of *both* AHP and ML scores shrinks the selected set (fewer total sites and lower recall of all positives) in exchange for higher positive rate (precision) and lift compared with either single score alone.",
+    ]
+    sva_md_path.write_text("\n".join(sva_lines) + "\n", encoding="utf-8")
+    print(f"✅ Single vs Agreement table saved to: {sva_csv.name} & {sva_md_path.name}")
+
+    # ── 7. Agreement summary markdown ───────────────────────────────────────
+    summary_md_path = project_root / "outputs" / "stage1b_agreement_summary.md"
+    pc_rows = []
+    for cls in ["both_high", "ml_only_high", "ahp_only_high", "both_low"]:
+        cs = stats["per_class"][cls]
+        pc_rows.append({
+            "Class": cls,
+            "Count": cs["count"],
+            "Share": f"{cs['share']:.3f}",
+            "Positive Rate": f"{cs['pos_rate']:.3f}",
+            "95% Wilson CI": f"[{cs['ci_95_low']:.3f}, {cs['ci_95_high']:.3f}]",
+            "Lift": f"{cs['lift']:.2f}",
+        })
+    df_pc_md = pd.DataFrame(pc_rows)
+
+    sens_disp = sens_df.copy()
+    sens_disp["95% Wilson CI"] = sens_disp.apply(
+        lambda r: f"[{r['ci_95_low']:.3f}, {r['ci_95_high']:.3f}]", axis=1
+    )
+    sens_disp = sens_disp[["top_percentile", "class", "count", "share", "pos_rate", "95% Wilson CI", "lift", "spearman_rho", "kappa"]]
+
+    sum_lines = [
+        "# Stage 1b Step 6: AHP/ML Agreement Map Summary",
+        "",
+        "> **SYNTHETIC - pipeline test, not a real finding.**",
+        f"> Computed on synthetic v2 data ({stats['n_total']} candidates, {stats['n_positives']}/{stats['n_total']} = {stats['overall_pos_rate']:.4f} prevalence).",
+        "> **Uncertainty caution:** 95% Wilson confidence intervals treat sites as independent; because sites within the same spatial block are spatially correlated, the true uncertainty is larger.",
+        "",
+        "## Configuration",
+        f"- `agreement.top_percentile = {top_pct:.2f}` (top {int(top_pct * 100)}% by each score = \"high\")",
+        f"- `agreement.ml_source = {ml_source}` (RF ML-only OOF probability; independent of ahp_score)",
+        "",
+        "## Agreement Statistics (top {:d}%)".format(int(top_pct * 100)),
+        "",
+        "| Metric | Value |",
+        "|:---|:---:|",
+        f"| Overall positive rate | {stats['overall_pos_rate']:.4f} |",
+        f"| Spearman ρ(ahp_score, ml_score) | {stats['spearman_rho']:.4f} (p = {stats['spearman_pval']:.4f}) |",
+        f"| Cohen's kappa (top-{int(top_pct * 100)}% by AHP vs ML) | {stats['kappa']:.4f} |",
+        "",
+        "## Per-Class Statistics (top {:d}%)".format(int(top_pct * 100)),
+        "",
+        df_pc_md.to_markdown(index=False),
+        "",
+        "**Description (SYNTHETIC):**",
+        f"- `both_high`: sites in the top {int(top_pct * 100)}% of both AHP and ML scores (pos_rate = {stats['per_class']['both_high']['pos_rate']:.3f}, 95% Wilson CI [{stats['per_class']['both_high']['ci_95_low']:.3f}, {stats['per_class']['both_high']['ci_95_high']:.3f}], lift = {stats['per_class']['both_high']['lift']:.2f}).",
+        f"- `ahp_only_high`: sites in the top {int(top_pct * 100)}% of AHP score only, not ML score (pos_rate = {stats['per_class']['ahp_only_high']['pos_rate']:.3f}, 95% Wilson CI [{stats['per_class']['ahp_only_high']['ci_95_low']:.3f}, {stats['per_class']['ahp_only_high']['ci_95_high']:.3f}], lift = {stats['per_class']['ahp_only_high']['lift']:.2f}).",
+        f"- `ml_only_high`: sites in the top {int(top_pct * 100)}% of ML score only, not AHP score (pos_rate = {stats['per_class']['ml_only_high']['pos_rate']:.3f}, 95% Wilson CI [{stats['per_class']['ml_only_high']['ci_95_low']:.3f}, {stats['per_class']['ml_only_high']['ci_95_high']:.3f}], lift = {stats['per_class']['ml_only_high']['lift']:.2f}).",
+        f"- `both_low`: sites below the top {int(top_pct * 100)}% on both scores (pos_rate = {stats['per_class']['both_low']['pos_rate']:.3f}, 95% Wilson CI [{stats['per_class']['both_low']['ci_95_low']:.3f}, {stats['per_class']['both_low']['ci_95_high']:.3f}], lift = {stats['per_class']['both_low']['lift']:.2f}).",
+        "- Note: **Agreement (`both_high`) trades recall for precision** (see `outputs/stage1b_single_vs_agreement.md`).",
+        "",
+        "## Sensitivity Table (X = 20%, 30%, 40%)",
+        "",
+        sens_disp.to_markdown(index=False),
+        "",
+        "## Outputs",
+        "- `outputs/stage1b_agreement_sites.csv` — all sites with agreement_class",
+        "- `outputs/field_verification.csv` — disagreement sites (ml_only_high + ahp_only_high) with reason",
+        "- `outputs/stage1b_single_vs_agreement.csv` & `.md` — single-score vs agreement precision/recall trade-off",
+        "- `docs/data/agreement_sites.geojson` — GeoJSON FeatureCollection [lon, lat] order",
+        "- `outputs/stage1b_agreement_map.png` — scatter plot coloured by class",
+        "- `outputs/stage1b_agreement_sensitivity.csv` — sensitivity for X=20%, 30%, 40% with 95% Wilson CIs",
+        "",
+        "Decision D-18 in `DECISIONS.md`.",
+    ]
+    summary_md_path.write_text("\n".join(sum_lines) + "\n", encoding="utf-8")
+    print(f"✅ Agreement summary saved to: {summary_md_path.name}")
 
     print("\n--- Sensitivity Table ---")
     print(sens_df.to_string(index=False))
