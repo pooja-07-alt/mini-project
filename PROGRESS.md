@@ -336,6 +336,19 @@ Status: SYNTHETIC - pipeline test, not a real finding.
 
 ---
 
+### Step 7b: NSGA-II Validation (Optional) ✅
+
+**Date completed:** 2026-11-30
+
+**What was done:**
+- Added `run_nsga2_validation()` to `src/optimization.py` (`--run-nsga2`) running `pymoo` NSGA-II over `(site_index, height_index)` across `pop_sizes = [50, 100]` and `n_gens_list = [40, 80]` from `config.yaml`.
+- Exported `outputs/stage1b_nsga2_validation.csv` comparing NSGA-II recovery against the exact brute-force Front 1 (99 variants).
+- Documented Decision D-21 in `DECISIONS.md`: for a few hundred variants brute-force is exact and NSGA-II only validates the method; NSGA-II would matter if the decision space were continuous or combinatorial.
+
+Status: SYNTHETIC - pipeline test, not a real finding.
+
+---
+
 ## Stage 2 — Study Area & Data Collection ⬜
 
 **Date completed:** —

@@ -359,6 +359,18 @@ Keep both features in both stages for pipeline continuity, and explicitly **docu
 
 ---
 
+### D-21: Step 7b — Brute-Force Exact Pareto Sorting vs. NSGA-II
+
+**Context:**
+In Step 7, the decision space has only 104 sites × 6 discrete dam heights = 624 variants. In Step 7b, we ran `pymoo` NSGA-II over the same discrete `(site_index, height_index)` space and compared its recovered front against the exact brute-force Front 1.
+
+**Decision:**
+Use exact brute-force non-dominated sorting (`NonDominatedSorting`) for the current discrete problem. **For a few hundred variants, brute-force is exact and NSGA-II adds nothing except validating the method.** NSGA-II would matter if the decision space were continuous (e.g., continuous dam height or reservoir geometry) or much larger (e.g., selecting a joint portfolio of $k$ sites simultaneously out of hundreds of candidates).
+
+**Status:** SYNTHETIC - pipeline test, not a real finding.
+
+---
+
 ## Stage 2 Decisions
 
 *(fill in after completing Stage 2)*

@@ -435,14 +435,116 @@ def run_optimization_ranking(config: Optional[dict] = None) -> tuple[pd.DataFram
     return df_sites, df_variants
 
 
+def run_nsga2_validation(
+    df_variants: pd.DataFrame,
+    config: Optional[dict] = None,
+) -> pd.DataFrame:
+    """
+    Step 7b: Run pymoo NSGA-II over the discrete (site_index, height_index) space
+    and measure how many exact brute-force Front-1 variants it recovers across
+    different population sizes and generation counts (from config.yaml).
+    """
+    from pymoo.core.problem import ElementwiseProblem
+    from pymoo.algorithms.moo.nsga2 import NSGA2
+    from pymoo.operators.sampling.rnd import IntegerRandomSampling
+    from pymoo.operators.crossover.sbx import SBX
+    from pymoo.operators.mutation.pm import PM
+    from pymoo.operators.repair.rounding import RoundingRepair
+    from pymoo.optimize import minimize
+
+    if config is None:
+        config = load_config()
+    project_root = Path(__file__).resolve().parent.parent
+    nsga_cfg = config["optimization"].get("nsga2", {})
+    pop_sizes = [int(p) for p in nsga_cfg.get("pop_sizes", [50, 100])]
+    n_gens_list = [int(g) for g in nsga_cfg.get("n_gens_list", [40, 80])]
+    seed = int(nsga_cfg.get("seed", 42))
+
+    site_ids = sorted(df_variants["site_id"].unique())
+    heights = sorted(df_variants["height_m"].unique())
+    lookup = {
+        (int(r["site_id"]), float(r["height_m"])): (
+            -float(r["effective_storage_m3"]),
+            float(r["cost_proxy"]),
+            float(r["submerged_ha"]),
+        )
+        for _, r in df_variants.iterrows()
+    }
+    exact_front1 = {
+        (int(r["site_id"]), float(r["height_m"]))
+        for _, r in df_variants[df_variants["pareto_front"] == 1].iterrows()
+    }
+
+    class VariantProblem(ElementwiseProblem):
+        def __init__(self):
+            super().__init__(
+                n_var=2,
+                n_obj=3,
+                xl=np.array([0, 0]),
+                xu=np.array([len(site_ids) - 1, len(heights) - 1]),
+                vtype=int,
+            )
+
+        def _evaluate(self, x, out, *args, **kwargs):
+            sid = site_ids[int(round(x[0]))]
+            h = heights[int(round(x[1]))]
+            out["F"] = np.array(lookup[(sid, h)], dtype=float)
+
+    rows = []
+    print("\n" + "=" * 65)
+    print("STAGE 1b - STEP 7b: NSGA-II VALIDATION VS EXACT PARETO FRONT-1")
+    print("=" * 65)
+
+    for pop_size in pop_sizes:
+        for n_gen in n_gens_list:
+            alg = NSGA2(
+                pop_size=pop_size,
+                sampling=IntegerRandomSampling(),
+                crossover=SBX(prob=0.9, eta=15, vtype=float, repair=RoundingRepair()),
+                mutation=PM(eta=20, vtype=float, repair=RoundingRepair()),
+                eliminate_duplicates=True,
+            )
+            res = minimize(
+                VariantProblem(),
+                alg,
+                ("n_gen", n_gen),
+                seed=seed,
+                verbose=False,
+            )
+            found = {
+                (site_ids[int(round(x[0]))], heights[int(round(x[1]))])
+                for x in np.atleast_2d(res.X)
+            }
+            recovered = len(found.intersection(exact_front1))
+            pct = (recovered / len(exact_front1)) * 100.0 if exact_front1 else 0.0
+            rows.append({
+                "pop_size": pop_size,
+                "n_gen": n_gen,
+                "exact_front1_count": len(exact_front1),
+                "nsga2_unique_solutions": len(found),
+                "exact_front1_recovered": recovered,
+                "recovery_pct": round(pct, 2),
+            })
+            print(f"  pop={pop_size:3d}, gen={n_gen:3d}: recovered {recovered}/{len(exact_front1)} ({pct:.1f}%) exact Front-1 variants")
+
+    df_nsga = pd.DataFrame(rows)
+    out_csv = project_root / config["paths"].get("nsga2_comparison_csv", "outputs/stage1b_nsga2_validation.csv")
+    df_nsga.to_csv(out_csv, index=False)
+    print(f"✅ NSGA-II validation saved to: {out_csv.name}")
+    return df_nsga
+
+
 def main():
     parser = argparse.ArgumentParser(description="Run Step 7 multi-objective optimization ranking.")
     parser.add_argument("--config", type=str, default="config.yaml", help="Path to config.yaml")
+    parser.add_argument("--run-nsga2", action="store_true", help="Also run Step 7b NSGA-II validation.")
     args = parser.parse_args()
 
     project_root = Path(__file__).resolve().parent.parent
     config = load_config(project_root / args.config)
-    run_optimization_ranking(config=config)
+    _, df_variants = run_optimization_ranking(config=config)
+    if args.run_nsga2:
+        run_nsga2_validation(df_variants, config=config)
 
 
 if __name__ == "__main__":
