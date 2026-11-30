@@ -1,0 +1,131 @@
+site_id,block_id,lat,lon,ahp_score,ml_score,agreement_class,reason
+6,8,15.63659,75.47593,51.31,0.6981,ml_only_high,High ML score but low AHP score – possible site missed by expert rules
+27,2,15.3567,75.19681,66.48,0.2759,ahp_only_high,High AHP score but low ML score – expert rules flag this but historical patterns do not
+35,4,15.35826,75.59195,63.37,0.6751,ml_only_high,High ML score but low AHP score – possible site missed by expert rules
+38,1,15.36164,75.05274,68.51,0.5144,ahp_only_high,High AHP score but low ML score – expert rules flag this but historical patterns do not
+45,7,15.55774,75.46223,57.26,0.5545,ml_only_high,High ML score but low AHP score – possible site missed by expert rules
+84,4,15.19184,75.47951,68.7,0.5475,ahp_only_high,High AHP score but low ML score – expert rules flag this but historical patterns do not
+132,8,15.60882,75.54561,55.07,0.6106,ml_only_high,High ML score but low AHP score – possible site missed by expert rules
+230,2,15.15824,75.31593,63.92,0.5548,ml_only_high,High ML score but low AHP score – possible site missed by expert rules
+274,7,15.42513,75.44046,65.28,0.484,ahp_only_high,High AHP score but low ML score – expert rules flag this but historical patterns do not
+283,2,15.23021,75.2016,59.49,0.5796,ml_only_high,High ML score but low AHP score – possible site missed by expert rules
+318,5,15.47716,75.10598,60.11,0.5761,ml_only_high,High ML score but low AHP score – possible site missed by expert rules
+370,6,15.5941,75.29257,66.77,0.2867,ahp_only_high,High AHP score but low ML score – expert rules flag this but historical patterns do not
+408,6,15.56029,75.18844,49.81,0.6337,ml_only_high,High ML score but low AHP score – possible site missed by expert rules
+414,5,15.59337,75.07991,61.83,0.7596,ml_only_high,High ML score but low AHP score – possible site missed by expert rules
+434,5,15.56089,75.18635,63.84,0.7005,ml_only_high,High ML score but low AHP score – possible site missed by expert rules
+438,6,15.37749,75.22729,65.24,0.4913,ahp_only_high,High AHP score but low ML score – expert rules flag this but historical patterns do not
+446,6,15.49045,75.23517,58.83,0.6325,ml_only_high,High ML score but low AHP score – possible site missed by expert rules
+448,8,15.43635,75.4661,67.73,0.502,ahp_only_high,High AHP score but low ML score – expert rules flag this but historical patterns do not
+523,1,15.18449,75.11031,65.16,0.3778,ahp_only_high,High AHP score but low ML score – expert rules flag this but historical patterns do not
+541,8,15.64402,75.53884,62.21,0.7035,ml_only_high,High ML score but low AHP score – possible site missed by expert rules
+558,4,15.36961,75.55921,64.09,0.6531,ml_only_high,High ML score but low AHP score – possible site missed by expert rules
+650,4,15.11628,75.52255,70.77,0.4846,ahp_only_high,High AHP score but low ML score – expert rules flag this but historical patterns do not
+686,1,15.28881,75.10201,57.68,0.6336,ml_only_high,High ML score but low AHP score – possible site missed by expert rules
+710,3,15.36194,75.45381,65.22,0.309,ahp_only_high,High AHP score but low ML score – expert rules flag this but historical patterns do not
+730,8,15.38385,75.46631,65.67,0.4386,ahp_only_high,High AHP score but low ML score – expert rules flag this but historical patterns do not
+731,4,15.27191,75.56495,58.72,0.7041,ml_only_high,High ML score but low AHP score – possible site missed by expert rules
+767,3,15.20358,75.3319,67.24,0.3676,ahp_only_high,High AHP score but low ML score – expert rules flag this but historical patterns do not
+821,4,15.12779,75.47268,69.54,0.4634,ahp_only_high,High AHP score but low ML score – expert rules flag this but historical patterns do not
+833,2,15.31789,75.27756,61.25,0.5948,ml_only_high,High ML score but low AHP score – possible site missed by expert rules
+892,7,15.62519,75.41482,63.96,0.7178,ml_only_high,High ML score but low AHP score – possible site missed by expert rules
+1035,1,15.33062,75.11821,65.3,0.1859,ahp_only_high,High AHP score but low ML score – expert rules flag this but historical patterns do not
+1059,6,15.39814,75.26731,56.96,0.6083,ml_only_high,High ML score but low AHP score – possible site missed by expert rules
+1203,5,15.5557,75.1082,60.73,0.584,ml_only_high,High ML score but low AHP score – possible site missed by expert rules
+1212,6,15.55464,75.24618,55.28,0.6222,ml_only_high,High ML score but low AHP score – possible site missed by expert rules
+1276,1,15.2766,75.07314,65.38,0.5138,ahp_only_high,High AHP score but low ML score – expert rules flag this but historical patterns do not
+1286,5,15.61303,75.13595,67.08,0.4468,ahp_only_high,High AHP score but low ML score – expert rules flag this but historical patterns do not
+1303,8,15.51555,75.59852,57.76,0.7521,ml_only_high,High ML score but low AHP score – possible site missed by expert rules
+1340,4,15.30596,75.49638,54.88,0.681,ml_only_high,High ML score but low AHP score – possible site missed by expert rules
+1355,8,15.58088,75.54086,54.79,0.5932,ml_only_high,High ML score but low AHP score – possible site missed by expert rules
+1361,5,15.46758,75.18353,69.37,0.4996,ahp_only_high,High AHP score but low ML score – expert rules flag this but historical patterns do not
+1394,3,15.1329,75.40937,68.89,0.4386,ahp_only_high,High AHP score but low ML score – expert rules flag this but historical patterns do not
+1466,5,15.47007,75.13322,66.51,0.4687,ahp_only_high,High AHP score but low ML score – expert rules flag this but historical patterns do not
+1475,6,15.38575,75.32261,66.18,0.5043,ahp_only_high,High AHP score but low ML score – expert rules flag this but historical patterns do not
+1483,8,15.42613,75.48473,65.4,0.498,ahp_only_high,High AHP score but low ML score – expert rules flag this but historical patterns do not
+1511,3,15.17214,75.37394,67.11,0.3553,ahp_only_high,High AHP score but low ML score – expert rules flag this but historical patterns do not
+1530,3,15.25039,75.35292,66.96,0.3811,ahp_only_high,High AHP score but low ML score – expert rules flag this but historical patterns do not
+1548,6,15.51348,75.18874,54.26,0.6599,ml_only_high,High ML score but low AHP score – possible site missed by expert rules
+1558,3,15.37386,75.44826,67.75,0.5373,ahp_only_high,High AHP score but low ML score – expert rules flag this but historical patterns do not
+1569,3,15.36246,75.35457,66.32,0.3672,ahp_only_high,High AHP score but low ML score – expert rules flag this but historical patterns do not
+1570,3,15.37187,75.36673,66.14,0.4511,ahp_only_high,High AHP score but low ML score – expert rules flag this but historical patterns do not
+1582,4,15.27289,75.48483,66.79,0.3494,ahp_only_high,High AHP score but low ML score – expert rules flag this but historical patterns do not
+1604,7,15.54796,75.40843,58.6,0.5627,ml_only_high,High ML score but low AHP score – possible site missed by expert rules
+1644,1,15.21031,75.07143,66.88,0.2778,ahp_only_high,High AHP score but low ML score – expert rules flag this but historical patterns do not
+1652,4,15.25077,75.49146,66.91,0.4264,ahp_only_high,High AHP score but low ML score – expert rules flag this but historical patterns do not
+1658,5,15.56567,75.10905,66.24,0.4835,ahp_only_high,High AHP score but low ML score – expert rules flag this but historical patterns do not
+1687,6,15.37658,75.20703,66.37,0.4689,ahp_only_high,High AHP score but low ML score – expert rules flag this but historical patterns do not
+1697,2,15.20369,75.27012,68.09,0.494,ahp_only_high,High AHP score but low ML score – expert rules flag this but historical patterns do not
+1712,1,15.31053,75.18526,64.09,0.6922,ml_only_high,High ML score but low AHP score – possible site missed by expert rules
+1771,7,15.41913,75.40425,57.71,0.6952,ml_only_high,High ML score but low AHP score – possible site missed by expert rules
+1780,3,15.35721,75.41052,65.91,0.3558,ahp_only_high,High AHP score but low ML score – expert rules flag this but historical patterns do not
+1788,7,15.47733,75.46228,64.15,0.5785,ml_only_high,High ML score but low AHP score – possible site missed by expert rules
+1789,5,15.57103,75.12526,63.2,0.6618,ml_only_high,High ML score but low AHP score – possible site missed by expert rules
+1792,1,15.26922,75.05925,65.49,0.3974,ahp_only_high,High AHP score but low ML score – expert rules flag this but historical patterns do not
+1795,6,15.60039,75.22371,53.13,0.6006,ml_only_high,High ML score but low AHP score – possible site missed by expert rules
+1807,2,15.14074,75.27473,68.85,0.5316,ahp_only_high,High AHP score but low ML score – expert rules flag this but historical patterns do not
+1815,6,15.55636,75.28542,67.21,0.4112,ahp_only_high,High AHP score but low ML score – expert rules flag this but historical patterns do not
+1830,4,15.37143,75.54994,71.08,0.4868,ahp_only_high,High AHP score but low ML score – expert rules flag this but historical patterns do not
+1831,3,15.35758,75.37649,67.95,0.4573,ahp_only_high,High AHP score but low ML score – expert rules flag this but historical patterns do not
+1868,1,15.21212,75.18083,67.93,0.3753,ahp_only_high,High AHP score but low ML score – expert rules flag this but historical patterns do not
+1873,7,15.64209,75.43273,54.7,0.5818,ml_only_high,High ML score but low AHP score – possible site missed by expert rules
+1876,7,15.53915,75.35493,59.03,0.655,ml_only_high,High ML score but low AHP score – possible site missed by expert rules
+1893,6,15.40469,75.29316,66.15,0.2927,ahp_only_high,High AHP score but low ML score – expert rules flag this but historical patterns do not
+1903,5,15.56684,75.14894,67.62,0.4842,ahp_only_high,High AHP score but low ML score – expert rules flag this but historical patterns do not
+1918,7,15.49865,75.41736,56.73,0.5668,ml_only_high,High ML score but low AHP score – possible site missed by expert rules
+1948,8,15.61127,75.4807,57.23,0.5544,ml_only_high,High ML score but low AHP score – possible site missed by expert rules
+1955,5,15.59825,75.17528,57.3,0.5643,ml_only_high,High ML score but low AHP score – possible site missed by expert rules
+1967,6,15.50138,75.25375,65.47,0.4448,ahp_only_high,High AHP score but low ML score – expert rules flag this but historical patterns do not
+1970,7,15.38041,75.39168,61.13,0.6278,ml_only_high,High ML score but low AHP score – possible site missed by expert rules
+2001,5,15.5635,75.16998,66.74,0.3786,ahp_only_high,High AHP score but low ML score – expert rules flag this but historical patterns do not
+2002,3,15.34551,75.41461,61.17,0.5591,ml_only_high,High ML score but low AHP score – possible site missed by expert rules
+2049,1,15.18071,75.13751,65.44,0.4285,ahp_only_high,High AHP score but low ML score – expert rules flag this but historical patterns do not
+2067,7,15.37633,75.39297,60.28,0.6505,ml_only_high,High ML score but low AHP score – possible site missed by expert rules
+2071,6,15.57274,75.21188,65.63,0.5034,ahp_only_high,High AHP score but low ML score – expert rules flag this but historical patterns do not
+2091,2,15.29871,75.27673,67.76,0.412,ahp_only_high,High AHP score but low ML score – expert rules flag this but historical patterns do not
+2146,8,15.61108,75.50922,58.72,0.5686,ml_only_high,High ML score but low AHP score – possible site missed by expert rules
+2165,7,15.58368,75.40687,58.38,0.6885,ml_only_high,High ML score but low AHP score – possible site missed by expert rules
+2174,1,15.18349,75.07577,54.6,0.5753,ml_only_high,High ML score but low AHP score – possible site missed by expert rules
+2180,7,15.63337,75.34057,59.08,0.6257,ml_only_high,High ML score but low AHP score – possible site missed by expert rules
+2221,1,15.29534,75.1063,65.75,0.3184,ahp_only_high,High AHP score but low ML score – expert rules flag this but historical patterns do not
+2230,5,15.45955,75.17974,61.34,0.8027,ml_only_high,High ML score but low AHP score – possible site missed by expert rules
+2260,1,15.336,75.1567,61.07,0.6194,ml_only_high,High ML score but low AHP score – possible site missed by expert rules
+2269,8,15.49789,75.55433,65.84,0.4192,ahp_only_high,High AHP score but low ML score – expert rules flag this but historical patterns do not
+2289,2,15.20989,75.21892,58.56,0.5751,ml_only_high,High ML score but low AHP score – possible site missed by expert rules
+2318,8,15.52024,75.55487,59.17,0.7022,ml_only_high,High ML score but low AHP score – possible site missed by expert rules
+2330,2,15.3739,75.23909,69.19,0.4445,ahp_only_high,High AHP score but low ML score – expert rules flag this but historical patterns do not
+2333,5,15.55472,75.18572,57.91,0.5936,ml_only_high,High ML score but low AHP score – possible site missed by expert rules
+2341,2,15.19368,75.23683,65.35,0.2927,ahp_only_high,High AHP score but low ML score – expert rules flag this but historical patterns do not
+2382,3,15.23064,75.43319,61.27,0.6845,ml_only_high,High ML score but low AHP score – possible site missed by expert rules
+2389,6,15.51144,75.30054,66.47,0.2742,ahp_only_high,High AHP score but low ML score – expert rules flag this but historical patterns do not
+2409,1,15.28138,75.17458,59.63,0.7073,ml_only_high,High ML score but low AHP score – possible site missed by expert rules
+2417,1,15.23019,75.0672,66.0,0.4575,ahp_only_high,High AHP score but low ML score – expert rules flag this but historical patterns do not
+2448,2,15.32235,75.24362,69.41,0.5057,ahp_only_high,High AHP score but low ML score – expert rules flag this but historical patterns do not
+2454,5,15.53463,75.146,65.97,0.3929,ahp_only_high,High AHP score but low ML score – expert rules flag this but historical patterns do not
+2458,3,15.15566,75.40527,67.05,0.5062,ahp_only_high,High AHP score but low ML score – expert rules flag this but historical patterns do not
+2464,7,15.42575,75.45697,58.23,0.6674,ml_only_high,High ML score but low AHP score – possible site missed by expert rules
+2513,2,15.1657,75.30745,65.96,0.4484,ahp_only_high,High AHP score but low ML score – expert rules flag this but historical patterns do not
+2514,2,15.15321,75.22991,66.58,0.3839,ahp_only_high,High AHP score but low ML score – expert rules flag this but historical patterns do not
+2526,4,15.18305,75.55339,60.57,0.6093,ml_only_high,High ML score but low AHP score – possible site missed by expert rules
+2542,3,15.34034,75.3523,56.65,0.5679,ml_only_high,High ML score but low AHP score – possible site missed by expert rules
+2545,7,15.39015,75.35285,67.97,0.5464,ahp_only_high,High AHP score but low ML score – expert rules flag this but historical patterns do not
+2547,8,15.63346,75.58437,60.54,0.6163,ml_only_high,High ML score but low AHP score – possible site missed by expert rules
+2599,7,15.61838,75.36596,66.89,0.4754,ahp_only_high,High AHP score but low ML score – expert rules flag this but historical patterns do not
+2616,1,15.37184,75.17476,61.66,0.7841,ml_only_high,High ML score but low AHP score – possible site missed by expert rules
+2630,2,15.23272,75.21701,69.2,0.4173,ahp_only_high,High AHP score but low ML score – expert rules flag this but historical patterns do not
+2651,8,15.6462,75.53586,61.69,0.8048,ml_only_high,High ML score but low AHP score – possible site missed by expert rules
+2676,8,15.37554,75.54708,63.12,0.5647,ml_only_high,High ML score but low AHP score – possible site missed by expert rules
+2709,1,15.19372,75.08169,62.62,0.6243,ml_only_high,High ML score but low AHP score – possible site missed by expert rules
+2712,3,15.23599,75.35277,69.6,0.5435,ahp_only_high,High AHP score but low ML score – expert rules flag this but historical patterns do not
+2779,3,15.24286,75.44816,59.76,0.6522,ml_only_high,High ML score but low AHP score – possible site missed by expert rules
+2783,6,15.45078,75.30575,64.71,0.8046,ml_only_high,High ML score but low AHP score – possible site missed by expert rules
+2789,8,15.61423,75.49648,61.58,0.631,ml_only_high,High ML score but low AHP score – possible site missed by expert rules
+2796,7,15.41882,75.39401,67.89,0.5492,ahp_only_high,High AHP score but low ML score – expert rules flag this but historical patterns do not
+2824,5,15.62572,75.14569,60.13,0.6488,ml_only_high,High ML score but low AHP score – possible site missed by expert rules
+2829,7,15.54688,75.33896,55.78,0.6165,ml_only_high,High ML score but low AHP score – possible site missed by expert rules
+2868,7,15.40631,75.44355,61.69,0.5518,ml_only_high,High ML score but low AHP score – possible site missed by expert rules
+2931,8,15.42686,75.59585,68.65,0.5279,ahp_only_high,High AHP score but low ML score – expert rules flag this but historical patterns do not
+2934,5,15.58505,75.18713,62.81,0.6562,ml_only_high,High ML score but low AHP score – possible site missed by expert rules
+2943,5,15.54818,75.13125,65.13,0.3502,ahp_only_high,High AHP score but low ML score – expert rules flag this but historical patterns do not
+2948,7,15.53909,75.41709,64.45,0.766,ml_only_high,High ML score but low AHP score – possible site missed by expert rules
+2957,3,15.18636,75.35033,70.41,0.4367,ahp_only_high,High AHP score but low ML score – expert rules flag this but historical patterns do not

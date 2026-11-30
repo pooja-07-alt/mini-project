@@ -1,0 +1,369 @@
+"""
+agreement.py
+────────────
+Computes AHP/ML agreement map for check dam suitability.
+
+Two scoring signals are compared:
+  1. ahp_score  — rule-based eigenvector AHP composite score [0, 100]; computed without labels.
+  2. ml_score   — ML-only out-of-fold probability from spatial CV (config: agreement.ml_source).
+     This must be an ML-ONLY model (no ahp_score feature) so the two signals remain INDEPENDENT.
+
+Agreement Classes (config: agreement.top_percentile, default 30%):
+  both_high    : site in top X% by BOTH ahp_score AND ml_score
+  ml_only_high : site in top X% by ml_score only
+  ahp_only_high: site in top X% by ahp_score only
+  both_low     : site in bottom (1-X%) by both scores
+
+Statistics:
+  - Share of sites per class
+  - Spearman correlation (ahp_score vs ml_score)
+  - Cohen's kappa between top-X% by AHP and top-X% by ML
+  - Per class: count, positive_label_rate, lift (class_rate / overall_rate)
+  - Sensitivity table for X = 20%, 30%, 40%
+
+Outputs:
+  outputs/stage1b_agreement_sites.csv       -- all candidates with class and both scores
+  outputs/field_verification.csv            -- disagreement sites (ml_only_high + ahp_only_high)
+  docs/data/agreement_sites.geojson         -- GeoJSON FeatureCollection [lon, lat] order
+  outputs/stage1b_agreement_map.png         -- static scatter plot coloured by class
+  outputs/stage1b_agreement_sensitivity.csv -- stats at X=20%, 30%, 40%
+
+SYNTHETIC - pipeline test, not a real finding.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+from typing import Optional
+import hashlib
+
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+import yaml
+from scipy.stats import spearmanr
+from sklearn.metrics import cohen_kappa_score
+
+DEFAULT_CONFIG_PATH = Path(__file__).resolve().parent.parent / "config.yaml"
+
+
+def load_config(config_path: Optional[str | Path] = None) -> dict:
+    """Load configuration dictionary from YAML file."""
+    path = Path(config_path) if config_path else DEFAULT_CONFIG_PATH
+    with open(path, "r", encoding="utf-8") as f:
+        return yaml.safe_load(f)
+
+
+def assign_agreement_classes(
+    df: pd.DataFrame,
+    top_percentile: float,
+    ahp_col: str = "ahp_score",
+    ml_col: str = "ml_score",
+) -> pd.DataFrame:
+    """
+    Assign each site to one of four agreement classes based on top-X% threshold.
+
+    Parameters
+    ----------
+    df : pd.DataFrame
+        Candidates table with ahp_score and ml_score columns.
+    top_percentile : float
+        Fraction (0 to 1) defining the "high" threshold. E.g., 0.30 means top 30%.
+    ahp_col, ml_col : str
+        Column names for AHP score and ML score.
+
+    Returns
+    -------
+    df_out : pd.DataFrame
+        Input df with added columns: ahp_high, ml_high, agreement_class.
+
+    How it works:
+      - For each score, we compute the (1 - top_percentile) quantile as the threshold.
+      - Sites scoring at or above that threshold are "high".
+      - Sites in the top X% by BOTH scores -> both_high
+      - Sites in the top X% only by ML -> ml_only_high
+      - Sites in the top X% only by AHP -> ahp_only_high
+      - All remaining sites -> both_low
+    """
+    df_out = df.copy()
+
+    # Thresholds: quantile at (1 - top_percentile)
+    ahp_thresh = df_out[ahp_col].quantile(1 - top_percentile)
+    ml_thresh = df_out[ml_col].quantile(1 - top_percentile)
+
+    df_out["ahp_high"] = df_out[ahp_col] >= ahp_thresh
+    df_out["ml_high"] = df_out[ml_col] >= ml_thresh
+
+    def _class(row):
+        if row["ahp_high"] and row["ml_high"]:
+            return "both_high"
+        if row["ml_high"]:
+            return "ml_only_high"
+        if row["ahp_high"]:
+            return "ahp_only_high"
+        return "both_low"
+
+    df_out["agreement_class"] = df_out.apply(_class, axis=1)
+    return df_out
+
+
+def compute_agreement_stats(
+    df: pd.DataFrame,
+    top_percentile: float,
+    label_col: str = "label",
+) -> dict:
+    """
+    Compute agreement statistics for a given top-X% threshold.
+
+    Returns a dict with:
+      overall_pos_rate, spearman_rho, spearman_pval, kappa,
+      and per-class stats (count, share, pos_rate, lift).
+    """
+    overall_rate = float(df[label_col].mean())
+    n_total = len(df)
+
+    # Spearman correlation between the two scores
+    rho, pval = spearmanr(df["ahp_score"].values, df["ml_score"].values)
+
+    # Cohen's kappa between top-X% by each score
+    kappa = cohen_kappa_score(df["ahp_high"].astype(int), df["ml_high"].astype(int))
+
+    per_class = {}
+    for cls in ["both_high", "ml_only_high", "ahp_only_high", "both_low"]:
+        sub = df[df["agreement_class"] == cls]
+        cnt = len(sub)
+        share = cnt / n_total
+        pos_rate = float(sub[label_col].mean()) if cnt > 0 else 0.0
+        lift = pos_rate / overall_rate if overall_rate > 0 else 0.0
+        per_class[cls] = {
+            "count": cnt,
+            "share": round(share, 4),
+            "pos_rate": round(pos_rate, 4),
+            "lift": round(lift, 3),
+        }
+
+    return {
+        "top_percentile": top_percentile,
+        "n_total": n_total,
+        "n_positives": int(df[label_col].sum()),
+        "overall_pos_rate": round(overall_rate, 4),
+        "spearman_rho": round(float(rho), 4),
+        "spearman_pval": round(float(pval), 6),
+        "kappa": round(float(kappa), 4),
+        "per_class": per_class,
+    }
+
+
+def build_sensitivity_table(df_base: pd.DataFrame, top_percentiles: list, label_col: str = "label") -> pd.DataFrame:
+    """
+    Build a sensitivity table: for each X in top_percentiles, re-assign classes and compute stats.
+    Returns a tidy DataFrame with one row per (X, class).
+    """
+    rows = []
+    for x in top_percentiles:
+        df_x = assign_agreement_classes(df_base, x)
+        stats = compute_agreement_stats(df_x, x, label_col)
+        for cls, cs in stats["per_class"].items():
+            rows.append({
+                "top_percentile": x,
+                "class": cls,
+                "count": cs["count"],
+                "share": cs["share"],
+                "pos_rate": cs["pos_rate"],
+                "lift": cs["lift"],
+                "spearman_rho": stats["spearman_rho"],
+                "kappa": stats["kappa"],
+            })
+    return pd.DataFrame(rows)
+
+
+def build_geojson(df: pd.DataFrame) -> dict:
+    """
+    Build a GeoJSON FeatureCollection from the agreement DataFrame.
+    Coordinates are [lon, lat] per GeoJSON spec.
+    """
+    features = []
+    for _, row in df.iterrows():
+        feature = {
+            "type": "Feature",
+            "geometry": {
+                "type": "Point",
+                "coordinates": [round(float(row["lon"]), 5), round(float(row["lat"]), 5)],  # [lon, lat]
+            },
+            "properties": {
+                "site_id": int(row["site_id"]),
+                "block_id": int(row["block_id"]),
+                "ahp_score": round(float(row["ahp_score"]), 3),
+                "ml_score": round(float(row["ml_score"]), 4),
+                "agreement_class": str(row["agreement_class"]),
+                "label": int(row["label"]),
+            },
+        }
+        features.append(feature)
+
+    return {
+        "type": "FeatureCollection",
+        "features": features,
+        "metadata": {
+            "note": "SYNTHETIC - pipeline test, not a real finding.",
+            "coordinate_order": "[lon, lat] per GeoJSON spec (RFC 7946)",
+            "bbox": [75.05, 15.10, 75.60, 15.65],
+        },
+    }
+
+
+def plot_agreement_map(df: pd.DataFrame, save_path: Path):
+    """
+    Static scatter plot of lat vs lon, coloured by agreement class.
+    """
+    colors = {
+        "both_high": "#2ecc71",      # green
+        "ml_only_high": "#3498db",   # blue
+        "ahp_only_high": "#e67e22",  # orange
+        "both_low": "#bdc3c7",       # grey
+    }
+    labels = {
+        "both_high": "Both High",
+        "ml_only_high": "ML Only High",
+        "ahp_only_high": "AHP Only High",
+        "both_low": "Both Low",
+    }
+
+    fig, ax = plt.subplots(figsize=(10, 7))
+
+    for cls in ["both_high", "ml_only_high", "ahp_only_high", "both_low"]:
+        sub = df[df["agreement_class"] == cls]
+        ax.scatter(
+            sub["lon"].values,
+            sub["lat"].values,
+            c=colors[cls],
+            label=f"{labels[cls]} (n={len(sub)})",
+            s=18,
+            alpha=0.75,
+            linewidths=0,
+        )
+
+    ax.set_title(
+        "AHP / ML Agreement Map\n[SYNTHETIC - pipeline test, not a real finding]",
+        fontsize=12,
+    )
+    ax.set_xlabel("Longitude", fontsize=10)
+    ax.set_ylabel("Latitude", fontsize=10)
+    ax.legend(loc="upper left", fontsize=9, framealpha=0.8)
+    ax.grid(True, linestyle="--", alpha=0.4)
+    plt.tight_layout()
+
+    save_path.parent.mkdir(parents=True, exist_ok=True)
+    plt.savefig(save_path, dpi=150, bbox_inches="tight")
+    plt.close()
+    print(f"✅ Agreement map saved to: {save_path.name}")
+
+
+def run_agreement_map(config: Optional[dict] = None) -> pd.DataFrame:
+    """
+    Main entry point: build and save the agreement map outputs.
+    """
+    if config is None:
+        config = load_config()
+
+    project_root = Path(__file__).resolve().parent.parent
+    agree_cfg = config.get("agreement", {})
+
+    # Config keys
+    top_pct = float(agree_cfg.get("top_percentile", 0.30))
+    ml_source = agree_cfg.get("ml_source", "rf_ml_only")
+
+    # Map ml_source label to OOF column name
+    ml_col_map = {
+        "rf_ml_only": "rf_prob_ml_only",
+        "xgb_ml_only": "xgb_prob_ml_only",
+    }
+    ml_col = ml_col_map.get(ml_source, "rf_prob_ml_only")
+
+    print("=" * 65)
+    print("STAGE 1b - STEP 6: AHP / ML AGREEMENT MAP")
+    print("=" * 65)
+    print(f"Config: top_percentile={top_pct:.0%}, ml_source={ml_source} -> column={ml_col}")
+
+    # Load data
+    cand_path = project_root / config["paths"]["candidates_ahp_csv"]
+    oof_path = project_root / config["paths"]["oof_ml_only_csv"]
+
+    df_cand = pd.read_csv(cand_path)
+    df_oof = pd.read_csv(oof_path)
+
+    # Merge AHP scores and ML OOF probabilities
+    df = df_cand[["site_id", "block_id", "lat", "lon", "label", "ahp_score"]].copy()
+    df["ml_score"] = df_oof[ml_col].values
+
+    # Assign classes at default top_percentile
+    df = assign_agreement_classes(df, top_pct)
+    stats = compute_agreement_stats(df, top_pct)
+
+    # Print summary
+    print(f"\nOverall positive rate: {stats['overall_pos_rate']:.4f}")
+    print(f"Spearman rho(ahp, ml) = {stats['spearman_rho']:.4f}  (p={stats['spearman_pval']:.4f})")
+    print(f"Cohen's kappa          = {stats['kappa']:.4f}")
+    print("\nPer-class statistics (top {:d}%):".format(int(top_pct * 100)))
+    for cls, cs in stats["per_class"].items():
+        print(f"  {cls:<18}: n={cs['count']:4d}  share={cs['share']:.3f}  pos_rate={cs['pos_rate']:.3f}  lift={cs['lift']:.2f}")
+
+    # ── 1. Save agreement_sites.csv ──────────────────────────────────────────
+    agree_csv = project_root / "outputs" / "stage1b_agreement_sites.csv"
+    df.to_csv(agree_csv, index=False)
+    print(f"\n✅ Agreement sites saved to: {agree_csv.name}")
+
+    # ── 2. Save field_verification.csv (disagreement sites) ─────────────────
+    disagree_df = df[df["agreement_class"].isin(["ml_only_high", "ahp_only_high"])].copy()
+    disagree_df["reason"] = disagree_df["agreement_class"].map({
+        "ml_only_high": "High ML score but low AHP score – possible site missed by expert rules",
+        "ahp_only_high": "High AHP score but low ML score – expert rules flag this but historical patterns do not",
+    })
+    field_csv = project_root / config["paths"].get("field_verification_csv", "outputs/field_verification.csv")
+    field_df = disagree_df[["site_id", "block_id", "lat", "lon", "ahp_score", "ml_score", "agreement_class", "reason"]]
+    field_df.to_csv(field_csv, index=False)
+    print(f"✅ Field verification sites saved to: {field_csv.name}")
+    print(f"   ml_only_high: {len(disagree_df[disagree_df['agreement_class']=='ml_only_high'])}")
+    print(f"   ahp_only_high: {len(disagree_df[disagree_df['agreement_class']=='ahp_only_high'])}")
+
+    # ── 3. Save GeoJSON [lon, lat] order ────────────────────────────────────
+    geojson_path = project_root / "docs" / "data" / "agreement_sites.geojson"
+    geojson_path.parent.mkdir(parents=True, exist_ok=True)
+    geojson_data = build_geojson(df)
+    with open(geojson_path, "w", encoding="utf-8") as f:
+        json.dump(geojson_data, f, indent=2)
+    print(f"✅ GeoJSON saved to: docs/data/agreement_sites.geojson")
+
+    # ── 4. Static map PNG ───────────────────────────────────────────────────
+    map_png = project_root / "outputs" / "stage1b_agreement_map.png"
+    plot_agreement_map(df, map_png)
+
+    # ── 5. Sensitivity table (X = 20%, 30%, 40%) ────────────────────────────
+    sens_df = build_sensitivity_table(df[["site_id", "block_id", "lat", "lon", "label", "ahp_score", "ml_score"]],
+                                      top_percentiles=[0.20, 0.30, 0.40])
+    sens_csv = project_root / "outputs" / "stage1b_agreement_sensitivity.csv"
+    sens_df.to_csv(sens_csv, index=False)
+    print(f"✅ Sensitivity table saved to: {sens_csv.name}")
+
+    print("\n--- Sensitivity Table ---")
+    print(sens_df.to_string(index=False))
+
+    return df
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Run AHP/ML agreement map (Step 6).")
+    parser.add_argument("--config", type=str, default="config.yaml", help="Path to config.yaml")
+    args = parser.parse_args()
+
+    project_root = Path(__file__).resolve().parent.parent
+    config = load_config(project_root / args.config)
+    run_agreement_map(config=config)
+
+
+if __name__ == "__main__":
+    main()

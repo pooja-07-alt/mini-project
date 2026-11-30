@@ -103,6 +103,7 @@ def generate_synthetic_dataset_v2(
     n_samples: Optional[int] = None,
     random_seed: Optional[int] = None,
     scenario: Optional[str] = None,
+    intercept: Optional[float] = None,
 ) -> pd.DataFrame:
     """
     Generate synthetic v2 candidate stream sites.
@@ -116,6 +117,8 @@ def generate_synthetic_dataset_v2(
          This prevents artificial 0.99 AUC and bounds model performance to realistic 0.75-0.90.
       4. Configurable label scenario: 'ahp_aligned' (default) where terrain/flow align with AHP,
          or 'ahp_misaligned' where rainfall and lithology dominate and slope matters less.
+      5. intercept parameter (or config-driven intercept_ahp_aligned / intercept_ahp_misaligned)
+         calibrates post-constraint positive rate to target_positive_rate (~0.30).
     """
     if config is None:
         config = load_config()
@@ -243,6 +246,13 @@ def generate_synthetic_dataset_v2(
     penalty[stream_order > 3] -= 2.5
 
     # Latent logit: observed environmental drivers + unobserved factor + noise
+    # Resolve intercept: explicit parameter > config key > hardcoded fallback
+    if intercept is None:
+        if scenario == "ahp_misaligned":
+            intercept = float(syn_cfg.get("intercept_ahp_misaligned", -4.4294))
+        else:
+            intercept = float(syn_cfg.get("intercept_ahp_aligned", -3.8252))
+
     if scenario == "ahp_misaligned":
         # In this scenario, real-world suitability departs strongly from AHP assumptions:
         # Rainfall, lithology, and soil dominate; slope and flow accumulation have low influence.
@@ -257,7 +267,7 @@ def generate_synthetic_dataset_v2(
             + 0.4 * vw_suit
             + 1.0 * unobserved_factor  # Crucial unobserved factor preserved
             + penalty
-            - 1.8  # Intercept
+            + intercept  # Calibrated intercept controlling base rate (from config)
         )
     else:
         # Default: "ahp_aligned" roughly matches AHP priority order (slope and flow lead)
@@ -272,7 +282,7 @@ def generate_synthetic_dataset_v2(
             + 0.6 * vw_suit
             + 1.0 * unobserved_factor  # Crucial unobserved factor
             + penalty
-            - 1.8  # Intercept controlling base rate
+            + intercept  # Calibrated intercept controlling base rate (from config)
         )
 
     # Stochastic logistic noise

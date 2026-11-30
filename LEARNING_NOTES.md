@@ -185,6 +185,60 @@ When we build a hybrid model (AHP + ML), an important scientific question arises
 
 ---
 
+### What is Precision@K (Precision at top K%)?
+
+**Why we added this in Step 5c:**
+AUC-ROC measures ranking quality across *all* thresholds. But in practice, a field team can only visit a limited number of sites. Precision@K tells us: "Of the top K% of sites that the model recommends, what fraction are truly suitable?"
+
+**Example (30% prevalence, 563 candidates):**
+- Top 10% = top 56 sites. If 35 of them are genuinely suitable → Precision@10% = 35/56 = 62.5%.
+- Top 20% = top 113 sites. If 65 of them are genuinely suitable → Precision@20% = 65/113 = 57.5%.
+
+**Why it matters more than AUC at realistic prevalence:**
+When only 30% of sites are positive (realistic), AUC-ROC can look decent even if the model's top recommendations are mixed. Precision@K directly answers the engineer's question: "If I visit the top 20 recommended sites, how many will be worth building on?"
+
+**Recall@K** is the complement: of *all* truly suitable sites, how many are captured in the top K%? There is always a trade-off: higher K means higher recall but lower precision.
+
+---
+
+### What is Prevalence Calibration?
+
+**The problem:**
+In binary classification, **prevalence** = fraction of positive labels in the data. If you have 563 sites and 330 are positive, prevalence = 58.5%. This is unrealistically high for real-world site selection (you would not build a check dam at more than half of all stream locations you survey).
+
+**Why prevalence matters:**
+- PR-AUC (Precision-Recall) is very sensitive to prevalence. At 58% prevalence, even a random ranker would have a PR-AUC of 0.58. At 30% prevalence, the random baseline drops to 0.30, making PR-AUC differences between methods more meaningful.
+- When comparing two synthetic scenarios (AHP-aligned vs AHP-misaligned), different prevalences would make PR-AUC comparisons unfair.
+
+**The fix (intercept calibration):**
+The synthetic label generator uses a logistic model: `P(positive) = sigmoid(intercept + feature_coefficients × features)`. By adjusting only the **intercept** (a single number that shifts all probabilities up or down), we can tune the overall positive rate without changing which features matter or by how much. We binary-searched separate intercepts for each scenario until both yielded ~30% post-constraint prevalence.
+
+---
+
+### What is the AHP/ML Agreement Map?
+
+**The core idea:**
+Both AHP and ML produce scores for each candidate site — but they are *different kinds of scores* from *different sources of evidence*:
+- **AHP score:** Rule-based, computed entirely from expert-defined weights. No learning from labelled data.
+- **ML score:** Data-driven, learned from which sites historically had check dams. No human expert weight input.
+
+If we always combine them into a single number (e.g., 70% AHP + 30% ML), we lose information about *where they agree* and *where they disagree*. Disagreement sites are scientifically interesting: they reveal where human expert rules and empirical data tell different stories.
+
+**The four classes:**
+- **both_high:** Top X% by both AHP and ML. High-confidence recommendations. Field teams should visit these first.
+- **ml_only_high:** High ML score but low AHP score. The data suggests this site works, but expert rules don't favour it. Possible cases: unusual terrain, non-standard lithology, a site the rules undervalue.
+- **ahp_only_high:** High AHP score but low ML score. The rules say this site should work, but historical data doesn't confirm it. Possible cases: poor historical implementation, not yet tried, or rules may be overfit to typical sites.
+- **both_low:** Low scores by both methods. Skip these.
+
+**Why use ML-only scores (not ML+AHP)?**
+To keep the two scores **independent**. If we used the RF + ahp_score model's probabilities, the ML score would already contain AHP information — so "where they agree" would be trivially high. We must use the ML-only model.
+
+**Spearman correlation and Cohen's kappa:**
+- Spearman ρ: measures monotonic rank correlation between AHP score and ML probability (−1 to +1). High ρ means they rank sites similarly.
+- Cohen's kappa: measures agreement between binary "top X% by AHP" and "top X% by ML" labels (0 = random agreement, 1 = perfect agreement). Kappa adjusts for the agreement expected by chance.
+
+---
+
 ## Stage 2 — Study Area & Data
 
 *(fill in after Stage 2)*

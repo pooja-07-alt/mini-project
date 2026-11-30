@@ -114,6 +114,18 @@ def evaluate_method_per_fold(
         rec = recall_score(y_test, y_pred_test, zero_division=0)
         f1 = f1_score(y_test, y_pred_test, zero_division=0)
 
+        # Precision/Recall at top-10% and top-20% of test sites
+        k10 = max(1, int(round(0.10 * n_test)))
+        k20 = max(1, int(round(0.20 * n_test)))
+        y_at_10 = np.zeros(n_test, dtype=int)
+        y_at_20 = np.zeros(n_test, dtype=int)
+        y_at_10[ranked_indices[:k10]] = 1
+        y_at_20[ranked_indices[:k20]] = 1
+        prec_at_10 = precision_score(y_test, y_at_10, zero_division=0)
+        rec_at_10 = recall_score(y_test, y_at_10, zero_division=0)
+        prec_at_20 = precision_score(y_test, y_at_20, zero_division=0)
+        rec_at_20 = recall_score(y_test, y_at_20, zero_division=0)
+
         fold_records.append({
             "method": method_name,
             "fold": fold_num,
@@ -128,6 +140,10 @@ def evaluate_method_per_fold(
             "precision": round(prec, 4),
             "recall": round(rec, 4),
             "f1": round(f1, 4),
+            "prec_at_10pct": round(prec_at_10, 4),
+            "rec_at_10pct": round(rec_at_10, 4),
+            "prec_at_20pct": round(prec_at_20, 4),
+            "rec_at_20pct": round(rec_at_20, 4),
         })
 
     return pd.DataFrame(fold_records), oof_binary
@@ -201,9 +217,11 @@ def run_benchmark_comparison(config: Optional[dict] = None) -> Tuple[pd.DataFram
             "Method": method_label,
             "AUC-ROC (mean ± std)": f"{fold_df['auc_roc'].mean():.3f} ± {fold_df['auc_roc'].std():.3f}",
             "PR-AUC (mean ± std)": f"{fold_df['pr_auc'].mean():.3f} ± {fold_df['pr_auc'].std():.3f}",
-            "Precision (mean ± std)": f"{fold_df['precision'].mean():.3f} ± {fold_df['precision'].std():.3f}",
-            "Recall (mean ± std)": f"{fold_df['recall'].mean():.3f} ± {fold_df['recall'].std():.3f}",
-            "F1 (mean ± std)": f"{fold_df['f1'].mean():.3f} ± {fold_df['f1'].std():.3f}",
+            "Precision@top-10% (mean ± std)": f"{fold_df['prec_at_10pct'].mean():.3f} ± {fold_df['prec_at_10pct'].std():.3f}",
+            "Recall@top-10% (mean ± std)": f"{fold_df['rec_at_10pct'].mean():.3f} ± {fold_df['rec_at_10pct'].std():.3f}",
+            "Precision@top-20% (mean ± std)": f"{fold_df['prec_at_20pct'].mean():.3f} ± {fold_df['prec_at_20pct'].std():.3f}",
+            "Recall@top-20% (mean ± std)": f"{fold_df['rec_at_20pct'].mean():.3f} ± {fold_df['rec_at_20pct'].std():.3f}",
+            "F1 top-p% (mean ± std)": f"{fold_df['f1'].mean():.3f} ± {fold_df['f1'].std():.3f}",
             "Pooled AUC-ROC": round(pooled_auc, 3),
             "Pooled PR-AUC": round(pooled_pr, 3),
             "Pooled Precision": round(pooled_prec, 3),
@@ -240,14 +258,13 @@ def run_benchmark_comparison(config: Optional[dict] = None) -> Tuple[pd.DataFram
         "Method",
         "AUC-ROC (mean ± std)",
         "PR-AUC (mean ± std)",
-        "Precision (mean ± std)",
-        "Recall (mean ± std)",
-        "F1 (mean ± std)",
+        "Precision@top-10% (mean ± std)",
+        "Recall@top-10% (mean ± std)",
+        "Precision@top-20% (mean ± std)",
+        "Recall@top-20% (mean ± std)",
+        "F1 top-p% (mean ± std)",
         "Pooled AUC-ROC",
         "Pooled PR-AUC",
-        "Pooled Precision",
-        "Pooled Recall",
-        "Pooled F1",
     ]
     display_df = df_comparison[comp_cols_display]
 
@@ -376,37 +393,59 @@ def write_comparison_notes(
     xgb_diff: np.ndarray,
     xgb_improved: int,
 ):
-    """Write an honest interpretation report on the 5-method comparison."""
-    rf_std = comp_df.loc[comp_df['Method']=='RF + ahp_score', 'raw_auc_std'].values[0]
+    """Write an honest interpretation report on the 5-method comparison (5c-7 rewrite)."""
+    rf_ml_auc_col = comp_df.loc[comp_df['Method'] == 'RF ML-only', 'AUC-ROC (mean ± std)'].values[0]
+    rf_ahp_auc_col = comp_df.loc[comp_df['Method'] == 'RF + ahp_score', 'AUC-ROC (mean ± std)'].values[0]
+    xgb_ml_auc_col = comp_df.loc[comp_df['Method'] == 'XGB ML-only', 'AUC-ROC (mean ± std)'].values[0]
+    xgb_ahp_auc_col = comp_df.loc[comp_df['Method'] == 'XGB + ahp_score', 'AUC-ROC (mean ± std)'].values[0]
+
+    rf_ml_std = comp_df.loc[comp_df['Method'] == 'RF ML-only', 'raw_auc_std'].values[0]
+    rf_ahp_std = comp_df.loc[comp_df['Method'] == 'RF + ahp_score', 'raw_auc_std'].values[0]
+    xgb_ml_std = comp_df.loc[comp_df['Method'] == 'XGB ML-only', 'raw_auc_std'].values[0]
+    xgb_ahp_std = comp_df.loc[comp_df['Method'] == 'XGB + ahp_score', 'raw_auc_std'].values[0]
+    rf_delta = float(np.mean(rf_diff))
+    xgb_delta = float(np.mean(xgb_diff))
+
+    rf_larger_than_std = abs(rf_delta) > rf_ml_std and rf_improved >= 5
+    xgb_larger_than_std = abs(xgb_delta) > xgb_ml_std and xgb_improved >= 5
+
     notes = f"""# Stage 1b Method Comparison Notes & Interpretation
 
 > **Notice:** SYNTHETIC - pipeline test, not a real finding.
-> Evaluated across 8 spatial blocks (563 candidate stream sites).
+> This analysis uses synthetic data with calibrated intercepts (design parameters, not findings).
+> intercept_ahp_aligned = -3.8252, intercept_ahp_misaligned = -4.4294 (from config.yaml).
+> Evaluated across 8 spatial blocks (leave-one-block-out CV).
 
 ---
 
 ## 1. Does Adding `ahp_score` Help?
 
-- **Random Forest:**
-  - ML-Only AUC: `{comp_df.loc[comp_df['Method']=='RF ML-only', 'AUC-ROC (mean ± std)'].values[0]}`
-  - RF + AHP AUC: `{comp_df.loc[comp_df['Method']=='RF + ahp_score', 'AUC-ROC (mean ± std)'].values[0]}`
-  - Mean paired difference: `{np.mean(rf_diff):+.4f}` across folds (`{rf_improved}/8` folds improved).
-  - PR-AUC shifted from `{comp_df.loc[comp_df['Method']=='RF ML-only', 'PR-AUC (mean ± std)'].values[0]}` to `{comp_df.loc[comp_df['Method']=='RF + ahp_score', 'PR-AUC (mean ± std)'].values[0]}`.
-- **XGBoost:**
-  - ML-Only AUC: `{comp_df.loc[comp_df['Method']=='XGB ML-only', 'AUC-ROC (mean ± std)'].values[0]}`
-  - XGB + AHP AUC: `{comp_df.loc[comp_df['Method']=='XGB + ahp_score', 'AUC-ROC (mean ± std)'].values[0]}`
-  - Mean paired difference: `{np.mean(xgb_diff):+.4f}` across folds (`{xgb_improved}/8` folds improved).
+All comparisons below use **fold-mean AUC-ROC** exclusively. Pooled and fold-mean metrics are
+never mixed in the same statement.
 
-**Key Takeaway:**
-In Random Forest, adding `ahp_score` produces a modest gain ({np.mean(rf_diff):+.3f} AUC on average, improving {rf_improved} out of 8 folds). In XGBoost, the difference is negligible ({np.mean(xgb_diff):+.3f} AUC, {xgb_improved} out of 8 folds improved), indicating that gradient-boosted trees can capture the feature interactions directly without manual AHP weighting.
+- **Random Forest:**
+  - ML-Only AUC: `{rf_ml_auc_col}` (fold-mean ± fold-std)
+  - RF + AHP AUC: `{rf_ahp_auc_col}` (fold-mean ± fold-std)
+  - Mean paired delta: `{rf_delta:+.4f}` (`{rf_improved}/8` folds improved).
+  - Fold-to-fold std for RF ML-only: `{rf_ml_std:.3f}`.
+  - **Conclusion:** The delta ({rf_delta:+.3f}) is {'larger' if rf_larger_than_std else 'SMALLER'} than the fold-to-fold std ({rf_ml_std:.3f}) and {'improves most folds' if rf_improved >= 5 else 'does not consistently improve most folds'}. {'This qualifies as a meaningful improvement in this synthetic run.' if rf_larger_than_std else 'This difference does NOT qualify as meaningful — do NOT call RF+AHP better than RF ML-only on this basis.'}
+
+- **XGBoost:**
+  - ML-Only AUC: `{xgb_ml_auc_col}` (fold-mean ± fold-std)
+  - XGB + AHP AUC: `{xgb_ahp_auc_col}` (fold-mean ± fold-std)
+  - Mean paired delta: `{xgb_delta:+.4f}` (`{xgb_improved}/8` folds improved).
+  - Fold-to-fold std for XGB ML-only: `{xgb_ml_std:.3f}`.
+  - **Conclusion:** The delta ({xgb_delta:+.3f}) is {'larger' if xgb_larger_than_std else 'SMALLER'} than the fold-to-fold std ({xgb_ml_std:.3f}) and {'improves most folds' if xgb_improved >= 5 else 'does not consistently improve most folds'}. {'This qualifies as a meaningful improvement in this synthetic run.' if xgb_larger_than_std else 'This difference does NOT qualify as meaningful — do NOT call XGB+AHP better than XGB ML-only on this basis.'}
 
 ---
 
 ## 2. Is the Difference Bigger Than Fold-to-Fold Standard Deviation?
 
-- The fold-to-fold standard deviation for Random Forest is **±{rf_std:.3f}**, while the average improvement from adding AHP is **{np.mean(rf_diff):+.3f}**.
-- The improvement is **smaller than the fold-to-fold spatial variability**.
-- This indicates that geographical variance across distinct spatial blocks has a larger impact on validation performance than whether `ahp_score` is included as a feature.
+- Fold-to-fold AUC-ROC std for RF ML-only: **{rf_ml_std:.3f}**; for RF + ahp_score: **{rf_ahp_std:.3f}**.
+- Fold-to-fold AUC-ROC std for XGB ML-only: **{xgb_ml_std:.3f}**; for XGB + ahp_score: **{xgb_ahp_std:.3f}**.
+- The spatial variability between sub-watershed blocks (std ≈ 0.05–0.07) is the dominant source of
+  performance variation. Any method delta smaller than this std should not be called "better".
+- These metrics are on SYNTHETIC data with calibrated intercepts; they are design parameters, not empirical findings.
 
 ---
 
@@ -419,13 +458,14 @@ In Random Forest, adding `ahp_score` produces a modest gain ({np.mean(rf_diff):+
 2. **Why Not Pick Just One?**
    - Relying solely on AHP risks prioritizing sites based on rigid assumptions that do not hold in complex terrain.
    - Relying solely on ML risks treating site selection as an unconstrained black box that might suggest hydrologically unsound locations if training data is sparse or geographically biased.
-   - Using AHP as a feature (Method A) provides slight inductive bias. However, the subsequent **agreement mapping strategy (Step 6)**—where high AHP and high ML sites are crossed—is far more robust for engineers than merging them into a single number.
+   - Using AHP as a feature (Method A) provides slight inductive bias. However, the **agreement mapping strategy (Step 6)**—where high AHP and high ML sites are crossed—is far more robust for engineers than merging them into a single number.
 
 ---
 
 ## 4. Methodological Disclaimer
 
-- **Synthetic Data Limitation:** This evaluation was conducted on synthetic v2 data generated by a calibrated latent equation.
+- **Synthetic Data:** This evaluation was conducted on synthetic v2 data generated by a calibrated latent equation.
+- **Calibrated Intercepts:** intercept_ahp_aligned = -3.8252, intercept_ahp_misaligned = -4.4294 are design parameters set to achieve ~30% post-constraint positive rate. They are not findings.
 - **Sample Size:** 8 spatial blocks on 563 candidate sites.
 - **Conclusion:** These observations test pipeline mechanics and code readiness. **No real-world civil engineering conclusions can be drawn until Stage 6 re-runs this code on real Karnataka spatial data.**
 """
@@ -528,25 +568,76 @@ def run_scenario_comparison(config: Optional[dict] = None) -> pd.DataFrame:
     df_display = df_scenario[display_cols]
     df_display.to_csv(csv_path, index=False)
 
+    # ── Build data-driven scenario notes (Step 5c rewrite) ──────────────────
+    # Retrieve per-scenario fold-mean AUC for the data-driven paragraph
+    def _get(scen, method, col):
+        rows = df_scenario[(df_scenario["Scenario"] == scen) & (df_scenario["Method"] == method)]
+        if len(rows) == 0:
+            return float("nan")
+        return float(rows[col].values[0])
+
+    aligned_ahp_mean   = _get("ahp_aligned",   "AHP-only",      "raw_auc_mean")
+    aligned_ahp_std    = _get("ahp_aligned",   "AHP-only",      "raw_auc_std")
+    aligned_rf_mean    = _get("ahp_aligned",   "RF ML-only",    "raw_auc_mean")
+    aligned_rf_std     = _get("ahp_aligned",   "RF ML-only",    "raw_auc_std")
+    misaligned_ahp_mean= _get("ahp_misaligned","AHP-only",      "raw_auc_mean")
+    misaligned_ahp_std = _get("ahp_misaligned","AHP-only",      "raw_auc_std")
+    misaligned_rf_mean = _get("ahp_misaligned","RF ML-only",    "raw_auc_mean")
+    misaligned_rf_std  = _get("ahp_misaligned","RF ML-only",    "raw_auc_std")
+
+    # Drop across the scenario (using fold-mean only, not pooled)
+    ahp_drop   = aligned_ahp_mean - misaligned_ahp_mean
+    rf_scenDiff = misaligned_rf_mean - aligned_rf_mean
+
+    # Rule: only state "better" / "worse" when delta > fold std
+    larger_ahp_drop  = abs(ahp_drop)   > max(aligned_ahp_std, misaligned_ahp_std)
+    rf_scen_notable  = abs(rf_scenDiff) > max(aligned_rf_std,  misaligned_rf_std)
+
+    def _verdict(cond, pos_label, neg_label):
+        return pos_label if cond else neg_label
+
     md_text = [
         "# Stage 1b Scenario Comparison: AHP-Aligned vs. AHP-Misaligned",
         "",
         "> **Notice:** SYNTHETIC - pipeline test, not a real finding.",
         "> Tests sensitivity of hybrid and ML-only approaches to misspecified expert weights.",
+        "> Both scenarios use the same 30% post-constraint positive rate (calibrated intercepts).",
+        "> Comparisons use **fold-mean AUC-ROC only**. Pooled values are shown in the table but",
+        "> are NOT used in the narrative below, to avoid mixing evaluation scopes.",
         "",
         df_display.to_markdown(index=False),
         "",
-        "## Key Finding & Implications:",
-        "- **When expert weights match reality (`ahp_aligned`):**",
-        "  - AHP-only achieves competitive baseline ranking (~0.72 AUC).",
-        "  - Adding AHP score as a feature into Random Forest provides positive inductive bias (+0.018 AUC).",
-        "- **When expert weights mischaracterize reality (`ahp_misaligned`):**",
-        "  - AHP-only performance drops substantially because rigid expert assumptions penalize viable sites.",
-        "  - Machine learning models (RF and XGBoost) adapt flexibly to empirical patterns discovered from training data, maintaining strong discrimination.",
-        "  - Adding a misspecified AHP score can dilute ML tree splits or reduce efficiency.",
-        "- **Why Stage 6 on Real Data is the Real Test:**",
-        "  - In synthetic tests, we control whether AHP is aligned or misaligned. In real Karnataka watersheds, whether expert AHP weights accurately reflect ground reality is unknown *a priori*.",
-        "  - Running this exact pipeline on real geocoded check dams in Stage 6 will empirically determine whether expert AHP priors enhance or constrain machine learning.",
+        "## Scenario Comparison (fold-mean AUC-ROC)",
+        "",
+        "### AHP-only across scenarios",
+        f"- ahp_aligned:    fold-mean AUC = {aligned_ahp_mean:.3f} ± {aligned_ahp_std:.3f}",
+        f"- ahp_misaligned: fold-mean AUC = {misaligned_ahp_mean:.3f} ± {misaligned_ahp_std:.3f}",
+        f"- Scenario drop: {ahp_drop:+.3f}  (fold std range: {aligned_ahp_std:.3f}–{misaligned_ahp_std:.3f})",
+        f"- **Assessment:** The drop ({ahp_drop:+.3f}) is "
+        + _verdict(larger_ahp_drop,
+                   "LARGER than the fold std — this is a consistent pattern across scenarios.",
+                   "SMALLER than the fold-to-fold std — do NOT call the aligned scenario meaningfully better than misaligned for AHP-only on this basis."),
+        "",
+        "### RF ML-only across scenarios",
+        f"- ahp_aligned:    fold-mean AUC = {aligned_rf_mean:.3f} ± {aligned_rf_std:.3f}",
+        f"- ahp_misaligned: fold-mean AUC = {misaligned_rf_mean:.3f} ± {misaligned_rf_std:.3f}",
+        f"- Scenario difference: {rf_scenDiff:+.3f}  (fold std range: {aligned_rf_std:.3f}–{misaligned_rf_std:.3f})",
+        f"- **Assessment:** The scenario difference ({rf_scenDiff:+.3f}) is "
+        + _verdict(rf_scen_notable,
+                   "LARGER than the fold std — ML adapts to both scenarios but performance differs by scenario.",
+                   "SMALLER than the fold-to-fold std — no clear scenario effect on RF ML-only on this basis."),
+        "",
+        "## Why This Matters",
+        "- **8 synthetic folds on 563 sites.** These numbers test pipeline mechanics, not real-world findings.",
+        "- **Both scenarios are calibrated to 30% prevalence** so AUC-ROC comparisons between scenarios are fair.",
+        "- **In real data:** Whether expert AHP weights align with ground truth is unknown *a priori*.",
+        "  Running this code on real Karnataka spatial data (Stage 6) will give the empirical answer.",
+        "- **No method is called 'better'** unless the fold-mean delta exceeds the fold-to-fold std.",
+        "",
+        "## Methodological Disclaimer",
+        "- Synthetic data with calibrated label-generation intercepts (design parameters, not findings).",
+        "- Scenario comparison uses fold-mean AUC-ROC only (8 folds). Never mix fold-mean and pooled.",
+        "- **No real-world civil engineering conclusions should be drawn from these numbers.**",
     ]
     with open(md_path, "w", encoding="utf-8") as f:
         f.write("\n".join(md_text))

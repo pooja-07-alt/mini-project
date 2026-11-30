@@ -282,6 +282,57 @@ In synthetic tests, alignment is controlled programmatically. On real Karnataka 
 
 ---
 
+### D-17: Prevalence Trajectory — Why Positive Rate Changed from 36.6% → 58.8% → 30% (Step 5c)
+
+**Problem Identified:**
+After Step 1 the post-constraint positive rate was reported as ~36.6%. By Step 5b it had risen to 58.8%, and both scenarios had different rates (58.8% and 65.4%). This made scenario comparisons unfair (different base rates inflate PR-AUC for the higher-prevalence scenario) and made the top-p% threshold rule unrepresentative of real-world conditions.
+
+**Root Cause Trace (every generator or config change that shifted the rate):**
+1. **Step 0 generator recalibration:** After the first ML run showed near-chance AUC (~0.54), the latent signal coefficients were increased substantially (e.g., slope weight raised from ~0.8 to 1.6, fa_suit from ~0.9 to 1.5) to push model performance into the 0.72–0.78 range. This increased signal strength disproportionately for sites that *pass* constraints (which are geologically and hydrologically favorable), causing the post-constraint prevalence to rise from ~36.6% toward ~58.8%.
+2. **Hardcoded intercept (-1.8) was not adjusted** after the coefficient change, so the base rate drifted upward.
+3. **Misaligned scenario coefficients** (Step 5b) used the same -1.8 intercept but different feature weights, producing a different base rate (65.4%), further breaking cross-scenario fairness.
+
+**Fix (Step 5c):**
+Separate calibrated intercepts were binary-searched so that both scenarios produce ~30% post-constraint prevalence:
+- `intercept_ahp_aligned = -3.8252` (config key: `synthetic_v2.intercept_ahp_aligned`)
+- `intercept_ahp_misaligned = -4.4294` (config key: `synthetic_v2.intercept_ahp_misaligned`)
+
+The target is set by `synthetic_v2.target_positive_rate = 0.30`.
+**ASSUMPTION - verify:** In real Karnataka data, existing check dams (positive labels) are expected to be a small fraction of stream candidates. The exact fraction depends on the study area extent and label definition; 30% is a provisional assumption pending real data.
+
+**Signal strength** (feature coefficient magnitudes) was kept identical to Step 3 so that model AUC remains in the 0.70–0.80 design range.
+
+**All earlier Stage 1b metric numbers (Steps 1–5b) are superseded by Step 5c recalibration.** The archive of the pre-calibration outputs is at `outputs/archive_prevalence_v1/`.
+
+**Prevalence summary (all numbers rounded to 4 decimal places):**
+| Dataset | n | Positives | Rate |
+| :--- | ---: | ---: | :---: |
+| Raw v2 (3 000 sites, ahp_aligned) | 3000 | 436 | 0.1453 |
+| Post-constraint candidates (ahp_aligned) | 563 | 169 | 0.3002 |
+| Post-constraint candidates (ahp_misaligned) | 563 | ~169 | ~0.30 |
+
+**Status:** SYNTHETIC - pipeline test, not a real finding.
+
+---
+
+### D-18: Agreement Map — Why ML-Only Scores Are Used, and Why RF Is the Default (Step 6)
+
+**Context:**
+The agreement map cross-ranks sites by `ahp_score` (rule-based, computed without labels) and an ML out-of-fold probability. To keep these two scores **independent**, the ML score used here must come from a model that did **not** receive `ahp_score` as a feature. Using Method A (RF + ahp_score) would create circular dependency: a site highly ranked by AHP would also receive a higher ML probability partly because AHP was an input, so the two scores would no longer reflect separate lines of evidence.
+
+**Choice of ML source:**
+Default is `rf_ml_only` (RF ML-only out-of-fold probability). Config key: `agreement.ml_source`.
+
+**Why RF rather than XGBoost?**
+In the Step 5c benchmark, fold-mean AUC-ROC for RF ML-only and XGB ML-only differ by less than the fold-to-fold standard deviation across 8 blocks. This difference does **not** qualify as a performance finding. The choice of RF as default is therefore a convention (Random Forest is slightly more stable across small-sample folds) rather than a performance claim. Users who prefer XGBoost may change `agreement.ml_source` to `xgb_ml_only` without affecting the pipeline logic.
+
+**Fixed AHP/ML Blend Removed:**
+No fixed 70/30 or similar blend was found in the codebase. The `agreement:` block in `config.yaml` previously contained only class label strings. The agreement map uses a threshold-based classification (top X% separately for each score) rather than any weighted average. This design choice is intentional: a threshold-based crossing of two independent lines of evidence is more robust and interpretable than a fixed linear blend whose weights would need to be justified separately.
+
+**Status:** SYNTHETIC - pipeline test, not a real finding.
+
+---
+
 ## Stage 2 Decisions
 
 *(fill in after completing Stage 2)*

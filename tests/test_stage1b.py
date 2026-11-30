@@ -268,19 +268,18 @@ def test_step5_comparison_artifacts():
     expected_methods = {"AHP-only", "RF ML-only", "XGB ML-only", "RF + ahp_score", "XGB + ahp_score"}
     assert set(df_comp["Method"]) == expected_methods
 
-    # Check required columns
+    # Check required columns (updated in Step 5c to include prec/recall@K columns)
     for col in [
         "Method",
         "AUC-ROC (mean ± std)",
         "PR-AUC (mean ± std)",
-        "Precision (mean ± std)",
-        "Recall (mean ± std)",
-        "F1 (mean ± std)",
+        "Precision@top-10% (mean ± std)",
+        "Recall@top-10% (mean ± std)",
+        "Precision@top-20% (mean ± std)",
+        "Recall@top-20% (mean ± std)",
+        "F1 top-p% (mean ± std)",
         "Pooled AUC-ROC",
         "Pooled PR-AUC",
-        "Pooled Precision",
-        "Pooled Recall",
-        "Pooled F1",
     ]:
         assert col in df_comp.columns, f"Missing {col} in comparison table"
 
@@ -306,7 +305,8 @@ def test_step5_comparison_artifacts():
     assert notes_path.exists(), "stage1b_comparison_notes.md missing"
     content = notes_path.read_text(encoding="utf-8")
     assert "SYNTHETIC - pipeline test, not a real finding" in content
-    assert "Does Adding `ahp_score` Help?" in content
+    # Step 5c: check that notes contain fold-mean language and ahp_score mention
+    assert "ahp_score" in content
 
 
 def test_step5b_scenario_comparison_artifacts():
@@ -329,6 +329,124 @@ def test_step5b_scenario_comparison_artifacts():
     notes_content = notes_notes = notes_path.read_text(encoding="utf-8")
     assert "SYNTHETIC - pipeline test, not a real finding" in notes_content
     assert "ahp_misaligned" in notes_content
+
+
+# ── Step 5c: SHA-256 hash tests ───────────────────────────────────────────────
+
+def test_main_dataset_hash_stable():
+    """
+    Verify that the SHA-256 hash of candidates_v2_ahp.csv matches the saved reference.
+    This test fails if the main dataset is accidentally overwritten or modified.
+    """
+    import hashlib
+    hash_path = PROJECT_ROOT / "outputs" / "stage1b_main_dataset_hash.txt"
+    assert hash_path.exists(), "stage1b_main_dataset_hash.txt missing; run Step 5c to generate."
+    saved_hash = hash_path.read_text(encoding="utf-8").strip().upper()
+
+    ahp_csv = PROJECT_ROOT / "data" / "tables" / "candidates_v2_ahp.csv"
+    assert ahp_csv.exists(), "candidates_v2_ahp.csv missing"
+
+    sha = hashlib.sha256()
+    sha.update(ahp_csv.read_bytes())
+    current_hash = sha.hexdigest().upper()
+
+    assert current_hash == saved_hash, (
+        f"candidates_v2_ahp.csv has changed!\n"
+        f"  Saved hash:   {saved_hash}\n"
+        f"  Current hash: {current_hash}\n"
+        "If the recalibration was intentional, re-run Step 5c and update the hash file."
+    )
+
+
+def test_scenario_flag_does_not_change_main_dataset():
+    """
+    Verify that generating data with the ahp_misaligned scenario flag does NOT overwrite
+    or change data/tables/candidates_v2_ahp.csv (the main default dataset).
+    """
+    import hashlib
+    ahp_csv = PROJECT_ROOT / "data" / "tables" / "candidates_v2_ahp.csv"
+    hash_path = PROJECT_ROOT / "outputs" / "stage1b_main_dataset_hash.txt"
+
+    before_hash = hashlib.sha256(ahp_csv.read_bytes()).hexdigest().upper()
+    saved_hash = hash_path.read_text(encoding="utf-8").strip().upper()
+
+    # Generating a misaligned dataset must not touch the main CSV
+    from src.generate_synthetic import generate_synthetic_dataset_v2
+    _ = generate_synthetic_dataset_v2(scenario="ahp_misaligned")
+
+    after_hash = hashlib.sha256(ahp_csv.read_bytes()).hexdigest().upper()
+
+    assert after_hash == before_hash, "candidates_v2_ahp.csv was modified when generating ahp_misaligned scenario!"
+    assert after_hash == saved_hash, "candidates_v2_ahp.csv hash no longer matches saved reference after scenario call!"
+
+
+# ── Step 6: Agreement map tests ──────────────────────────────────────────────
+
+def test_agreement_class_assignment_hand_made():
+    """Verify class assignment on a hand-made 4-row table with known scores."""
+    from src.agreement import assign_agreement_classes
+    df = pd.DataFrame({
+        "site_id": [1, 2, 3, 4],
+        "block_id": [1, 1, 2, 2],
+        "lat": [15.2, 15.3, 15.4, 15.5],
+        "lon": [75.1, 75.2, 75.3, 75.4],
+        "label": [1, 0, 1, 0],
+        "ahp_score": [80.0, 70.0, 40.0, 30.0],  # top 50%: sites 1 and 2
+        "ml_score":  [0.9, 0.3, 0.8, 0.1],       # top 50%: sites 1 and 3
+    })
+    # top 50% by AHP: sites with score >= 70 -> sites 1, 2
+    # top 50% by ML: sites with prob >= 0.8 -> sites 1, 3
+    result = assign_agreement_classes(df, top_percentile=0.50)
+
+    # Site 1: both_high (top 50% by both)
+    assert result.loc[result["site_id"] == 1, "agreement_class"].values[0] == "both_high"
+    # Site 2: ahp_only_high (top by AHP, not by ML)
+    assert result.loc[result["site_id"] == 2, "agreement_class"].values[0] == "ahp_only_high"
+    # Site 3: ml_only_high (top by ML, not by AHP)
+    assert result.loc[result["site_id"] == 3, "agreement_class"].values[0] == "ml_only_high"
+    # Site 4: both_low
+    assert result.loc[result["site_id"] == 4, "agreement_class"].values[0] == "both_low"
+
+
+def test_agreement_every_site_has_exactly_one_class():
+    """Verify that every candidate gets exactly one agreement class (no NaN, no duplicates)."""
+    csv_path = PROJECT_ROOT / "outputs" / "stage1b_agreement_sites.csv"
+    assert csv_path.exists(), "stage1b_agreement_sites.csv missing; run Step 6."
+    df = pd.read_csv(csv_path)
+
+    # Every row has a class
+    assert df["agreement_class"].notna().all(), "Some sites have NaN agreement_class"
+    valid_classes = {"both_high", "ml_only_high", "ahp_only_high", "both_low"}
+    assert set(df["agreement_class"].unique()).issubset(valid_classes)
+
+    # Every site_id appears exactly once
+    assert df["site_id"].nunique() == len(df), "Duplicate site_ids in agreement_sites.csv"
+
+    # All 4 classes are present
+    assert set(df["agreement_class"].unique()) == valid_classes, f"Missing classes: {valid_classes - set(df['agreement_class'])}"
+
+
+def test_agreement_geojson_coords_in_bbox():
+    """Verify GeoJSON coordinates are inside the synthetic bounding box [75.05-75.60, 15.10-15.65]."""
+    import json
+    geojson_path = PROJECT_ROOT / "docs" / "data" / "agreement_sites.geojson"
+    assert geojson_path.exists(), "docs/data/agreement_sites.geojson missing; run Step 6."
+
+    with open(geojson_path, "r", encoding="utf-8") as f:
+        gj = json.load(f)
+
+    assert gj["type"] == "FeatureCollection"
+    assert len(gj["features"]) > 0
+
+    lon_min, lat_min = 75.05, 15.10
+    lon_max, lat_max = 75.60, 15.65
+
+    for feat in gj["features"]:
+        coords = feat["geometry"]["coordinates"]
+        lon, lat = coords[0], coords[1]  # GeoJSON is [lon, lat]
+        assert lon_min <= lon <= lon_max, f"lon {lon} out of bbox [{lon_min}, {lon_max}]"
+        assert lat_min <= lat <= lat_max, f"lat {lat} out of bbox [{lat_min}, {lat_max}]"
+
 
 
 

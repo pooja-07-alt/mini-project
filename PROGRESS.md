@@ -230,6 +230,78 @@
 - Documented Decision D-16 in `DECISIONS.md`.
 - Status: SYNTHETIC - pipeline test, not a real finding.
 
+### Step 5c: Prevalence Calibration and Consistency ✅
+
+> **Note:** All earlier Stage 1b metric numbers (Steps 1–5b) are **superseded** by this recalibration. Archive of pre-calibration outputs is at `outputs/archive_prevalence_v1/`.
+
+**Date completed:** 2026-11-30
+
+**What was done:**
+- Diagnosed why post-constraint positive rate had drifted from 36.6% (Step 1) to 58.8% (Step 5b): signal boosting after Step 0 (coefficients increased) inflated the rate; the intercept (-1.8) was not adjusted at that time. Misaligned scenario also had a different base rate (65.4%), breaking cross-scenario fairness.
+- Added `synthetic_v2.target_positive_rate = 0.30` to `config.yaml` (ASSUMPTION - verify: in real data, check dams are a small share of stream candidates).
+- Binary-searched separate intercepts for each scenario so both reach ~30% post-constraint prevalence:
+  - `intercept_ahp_aligned = -3.8252`
+  - `intercept_ahp_misaligned = -4.4294`
+- Archived old outputs to `outputs/archive_prevalence_v1/` (candidates, AHP file, block counts, comparison tables, scenario files, shap plot).
+- Re-ran full pipeline: generate → constraints → AHP → Step 3 (ML-only) → Step 4 (ML+AHP) → Step 5 (comparison) → Step 5b (scenarios).
+- Added `Precision@top-10%`, `Recall@top-10%`, `Precision@top-20%`, `Recall@top-20%` to comparison table.
+- Rewrote `comparison_notes.md` and `scenario_notes.md` with careful language (no method called "better" unless delta > fold-to-fold std).
+- Saved SHA-256 of `candidates_v2_ahp.csv` → `outputs/stage1b_main_dataset_hash.txt`.
+- Added tests: hash stability, scenario flag isolation, agreement class assignment (hand-made), every site gets one class, GeoJSON bbox check.
+
+**Prevalence numbers (SYNTHETIC - pipeline test, not a real finding):**
+| Dataset | n | Positives | Rate |
+| :--- | ---: | ---: | :---: |
+| Raw v2 (3 000 sites, ahp_aligned) | 3000 | 436 | 0.1453 |
+| Post-constraint candidates (ahp_aligned) | 563 | 169 | 0.3002 |
+| Post-constraint candidates (ahp_misaligned) | 563 | ~169 | ~0.30 |
+| Old pre-5c post-constraint rate | — | — | 0.588 |
+
+**Updated comparison table (5 methods, 8 spatial folds, prevalence=30%) — SYNTHETIC:**
+| Method | AUC-ROC (fold-mean ± std) | PR-AUC (fold-mean ± std) | Prec@10% | Prec@20% | F1 top-p% | Pooled AUC-ROC | Pooled PR-AUC |
+|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| AHP-only | 0.753 ± 0.085 | 0.594 ± 0.103 | 0.629 ± 0.162 | 0.602 ± 0.102 | 0.531 ± 0.075 | 0.741 | 0.569 |
+| RF ML-only | 0.734 ± 0.059 | 0.537 ± 0.096 | 0.562 ± 0.179 | 0.504 ± 0.076 | 0.495 ± 0.044 | 0.743 | 0.525 |
+| XGB ML-only | 0.743 ± 0.058 | 0.547 ± 0.098 | 0.541 ± 0.139 | 0.546 ± 0.085 | 0.520 ± 0.073 | 0.743 | 0.521 |
+| RF + ahp_score | 0.765 ± 0.065 | 0.596 ± 0.085 | 0.647 ± 0.115 | 0.572 ± 0.095 | 0.566 ± 0.074 | 0.767 | 0.577 |
+| XGB + ahp_score | 0.741 ± 0.057 | 0.552 ± 0.092 | 0.532 ± 0.150 | 0.565 ± 0.107 | 0.495 ± 0.067 | 0.741 | 0.521 |
+
+Paired delta RF: Mean +0.0303, improved 7/8 folds. **Delta < fold std — not called "better".**
+Paired delta XGB: Mean -0.0018, improved 5/8 folds. **Delta < fold std — not called "better".**
+
+**Exported artifacts:**
+- `data/tables/candidates_v2.csv` (563 candidates, 169 positives, rate=0.3002)
+- `data/tables/candidates_v2_ahp.csv` (same with ahp_score column)
+- `outputs/stage1b_block_class_counts.csv`
+- `outputs/stage1b_comparison_table.csv` & `.md` (with new prec@K columns)
+- `outputs/stage1b_per_fold_metrics.csv`
+- `outputs/stage1b_roc_pr_curves.png`
+- `outputs/stage1b_comparison_notes.md` (data-driven, no method called "better" without evidence)
+- `outputs/stage1b_scenario_comparison.csv` & `.md`
+- `outputs/stage1b_scenario_notes.md` (data-driven rewrite)
+- `outputs/stage1b_main_dataset_hash.txt` (SHA-256)
+- `outputs/archive_prevalence_v1/` (pre-calibration archive)
+
+Documented Decisions D-17 and D-18 in `DECISIONS.md`.
+Status: SYNTHETIC - pipeline test, not a real finding.
+
+---
+
+### Step 6: AHP/ML Agreement Map ✅
+
+**Date completed:** 2026-11-30
+
+**What was done:**
+- Implemented `src/agreement.py` computing 4 agreement classes (both_high, ml_only_high, ahp_only_high, both_low) using top-X% threshold (default 30%).
+- ML score source: `rf_ml_only` out-of-fold probability (config: `agreement.ml_source`). Using ML-only model keeps AHP and ML signals fully independent.
+- Computed Spearman correlation and Cohen's kappa between top-X% by AHP vs top-X% by ML.
+- Per-class: count, share, positive-label rate, lift (class rate / overall rate).
+- Sensitivity table for X = 20%, 30%, 40%.
+- Outputs: `stage1b_agreement_sites.csv`, `field_verification.csv`, `docs/data/agreement_sites.geojson` ([lon, lat] order), `stage1b_agreement_map.png`, `stage1b_agreement_sensitivity.csv`.
+
+Documented Decisions D-18 in `DECISIONS.md`.
+Status: SYNTHETIC - pipeline test, not a real finding.
+
 ---
 
 ## Stage 2 — Study Area & Data Collection ⬜
