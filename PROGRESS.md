@@ -320,6 +320,22 @@ Status: SYNTHETIC - pipeline test, not a real finding.
 
 ---
 
+### Step 7: Multi-Objective Optimization Ranking ✅
+
+**Date completed:** 2026-11-30
+
+**What was done:**
+- Implemented SCS Curve Number runoff estimation in `src/hydrology.py` (`compute_scs_cn`, `compute_runoff_volume_m3`), with all parameters in `config.yaml` (`hydrology:`) marked `ASSUMPTION - verify`.
+- Implemented `src/optimization.py`: evaluates 104 `both_high` sites × 6 dam heights (`1.5, 2.0, 2.5, 3.0, 3.5, 4.0` m) = 624 `(site, height)` variants.
+- Computed 3 objectives (`effective_storage_m3`, unitless `cost_proxy`, `submerged_ha`), 3 min-max weighted score presets (`balanced`, `water_first`, `low_cost`), and exact Pareto fronts via `pymoo` `NonDominatedSorting` (99 Front-1 variants; 22 Front-1 sites).
+- Exported `outputs/stage1b_ranked_sites.csv`, `outputs/stage1b_top15_ranked_sites.csv` & `.md`, `outputs/stage1b_rank_sensitivity.csv` & `.md`, `outputs/stage1b_optimization_tradeoffs.png`, and `docs/data/ranked_sites.geojson` (`[lon, lat]`).
+- Documented objective formulas in `ARCHITECTURE.md` and D-20 in `DECISIONS.md`.
+- Added 4 Step 7 unit tests in `tests/test_stage1b.py` (all 20/20 tests passing).
+
+Status: SYNTHETIC - pipeline test, not a real finding.
+
+---
+
 ## Stage 2 — Study Area & Data Collection ⬜
 
 **Date completed:** —

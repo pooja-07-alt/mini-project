@@ -345,6 +345,20 @@ Keep both features in both stages for pipeline continuity, and explicitly **docu
 
 ---
 
+### D-20: Step 7 Optimization Ranking & SCS Curve Number Runoff Cap (`src/hydrology.py`)
+
+**Context:**
+`src/hydrology.py` was previously a 4-line placeholder stub with no SCS Curve Number function. To enforce realistic hydrological runoff caps in Step 7 without inventing unverified field parameters, we implemented `compute_scs_cn()` and `compute_runoff_volume_m3()` in `src/hydrology.py` with all parameters in `config.yaml` (`hydrology:` block) marked `ASSUMPTION - verify`.
+
+**Ranking Design:**
+- Sites from `both_high` (104 sites; fallback to `ml_only_high` + `ahp_only_high` if < 15 sites) are evaluated across a 6-height grid (`[1.5, 2.0, 2.5, 3.0, 3.5, 4.0]` m, ASSUMPTION - verify), yielding 624 `(site, height)` variants.
+- Each variant is ranked both by 3 min-max weighted presets (`balanced`, `water_first`, `low_cost`) and by exact Pareto non-dominated sorting (`pymoo.util.nds.non_dominated_sorting.NonDominatedSorting`).
+- Site-level selection keeps the lowest Pareto front per site, breaking ties by `score_balanced`.
+
+**Status:** SYNTHETIC - pipeline test, not a real finding.
+
+---
+
 ## Stage 2 Decisions
 
 *(fill in after completing Stage 2)*

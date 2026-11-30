@@ -109,12 +109,38 @@ The feature table (both synthetic and real) uses these columns:
 
 ```
 src/preprocessing.py    ← clips, reprojects, resamples rasters
-src/hydrology.py        ← derives slope, TWI, stream network
+src/hydrology.py        ← SCS Curve Number runoff estimation (Step 7) + Stage 3 terrain hooks
 src/features.py         ← samples rasters to build the feature table
 src/ml_model.py         ← AHP baseline, RF, XGBoost, spatial CV, SHAP
-src/optimization.py     ← objective functions, NSGA-II wrapper
+src/agreement.py        ← AHP/ML agreement map (Step 6)
+src/optimization.py     ← multi-objective site & height ranking (Step 7)
 src/dashboard_export.py ← exports GeoJSON for Leaflet
 ```
+
+---
+
+## Step 7 Optimization Objective Formulas (with Units & Assumptions)
+
+Evaluated for every `(site, height_m)` variant with `height_m` $\in \{1.5, 2.0, 2.5, 3.0, 3.5, 4.0\}\text{ m}$ (**ASSUMPTION - verify**):
+
+1. **Effective Storage (`effective_storage_m3`, units: $\text{m}^3$, maximize):**
+   - Effective slope: $\beta = \text{radians}(\max(\text{slope\_deg}, 0.5^\circ))$
+   - Backwater pool length: $L = h / \tan\beta\text{ [m]}$
+   - Average reservoir width: $W_{\text{avg}} = 0.5 \cdot (\text{stream\_width\_m} + \text{valley\_width\_m})\text{ [m]}$
+   - Reservoir surface area: $A_{\text{res}} = W_{\text{avg}} \cdot L\text{ [m}^2\text{]}$
+   - Geometric wedge volume: $V_{\text{geom}} = 0.5 \cdot A_{\text{res}} \cdot h \cdot \eta$, where $\eta = 0.60$ (**ASSUMPTION - verify**)
+   - SCS Curve Number runoff cap (`src/hydrology.py`, **ASSUMPTION - verify** on CN table, $I_a/S = 0.20$, `storm_event_fraction = 0.15`, `capture_fraction = 0.25`):
+     $$P_{\text{event}} = \text{rainfall\_mm} \times 0.15\text{ [mm]}, \quad S = \frac{25400}{CN} - 254\text{ [mm]}, \quad I_a = 0.20 \cdot S\text{ [mm]}$$
+     $$Q = \frac{(P_{\text{event}} - I_a)^2}{P_{\text{event}} - I_a + S}\text{ [mm]} \quad (P_{\text{event}} > I_a), \quad V_{\text{runoff}} = \frac{Q}{1000} \cdot (\text{catchment\_area\_km2} \times 10^6)\text{ [m}^3\text{]}$$
+     $$\text{effective\_storage\_m3} = \min(V_{\text{geom}}, V_{\text{runoff}} \times 0.25)\text{ [m}^3\text{]}$$
+
+2. **Cost Proxy (`cost_proxy`, unitless, minimize — never called "cost"):**
+   $$\text{cost\_proxy} = (\text{valley\_width\_m} \cdot h) \cdot (1 + 0.05 \cdot \text{slope\_deg}) \cdot (1 + 0.0005 \cdot \text{dist\_to\_road\_m})$$
+   (**ASSUMPTION - verify**: relative unitless proxy; coefficients `0.05` and `0.0005` are arbitrary synthetic/assumed values.)
+
+3. **Submerged Cropland (`submerged_ha`, units: $\text{ha}$, minimize):**
+   $$\text{submerged\_ha} = \frac{A_{\text{res}} \cdot \text{cropland\_fraction\_upstream}}{10000}\text{ [ha]}$$
+   (**ASSUMPTION - verify**: assumes uniform upstream cropland fraction across the inundated pool area.)
 
 ---
 

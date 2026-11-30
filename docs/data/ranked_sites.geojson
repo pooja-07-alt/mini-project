@@ -1,0 +1,2511 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.06842,
+          15.55767
+        ]
+      },
+      "properties": {
+        "site_id": 1143,
+        "ahp_score": 65.19,
+        "ml_prob": 0.7726,
+        "agreement_class": "both_high",
+        "best_height_m": 4.0,
+        "effective_storage_m3": 9574.35,
+        "cost_proxy": 381.97,
+        "submerged_ha": 0.3199,
+        "score_balanced": 0.795,
+        "score_water_first": 0.894,
+        "score_low_cost": 0.7349,
+        "pareto_front": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.08047,
+          15.27302
+        ]
+      },
+      "properties": {
+        "site_id": 2137,
+        "ahp_score": 66.35,
+        "ml_prob": 0.5521,
+        "agreement_class": "both_high",
+        "best_height_m": 4.0,
+        "effective_storage_m3": 7166.03,
+        "cost_proxy": 661.33,
+        "submerged_ha": 0.2078,
+        "score_balanced": 0.6391,
+        "score_water_first": 0.6798,
+        "score_low_cost": 0.5976,
+        "pareto_front": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.56838,
+          15.52845
+        ]
+      },
+      "properties": {
+        "site_id": 301,
+        "ahp_score": 65.3,
+        "ml_prob": 0.6713,
+        "agreement_class": "both_high",
+        "best_height_m": 4.0,
+        "effective_storage_m3": 5863.66,
+        "cost_proxy": 441.17,
+        "submerged_ha": 0.2722,
+        "score_balanced": 0.6358,
+        "score_water_first": 0.6172,
+        "score_low_cost": 0.6482,
+        "pareto_front": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.44943,
+          15.34259
+        ]
+      },
+      "properties": {
+        "site_id": 2014,
+        "ahp_score": 65.76,
+        "ml_prob": 0.8105,
+        "agreement_class": "both_high",
+        "best_height_m": 4.0,
+        "effective_storage_m3": 9698.07,
+        "cost_proxy": 433.73,
+        "submerged_ha": 0.7799,
+        "score_balanced": 0.6337,
+        "score_water_first": 0.8335,
+        "score_low_cost": 0.5339,
+        "pareto_front": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.08461,
+          15.57526
+        ]
+      },
+      "properties": {
+        "site_id": 2472,
+        "ahp_score": 74.55,
+        "ml_prob": 0.8541,
+        "agreement_class": "both_high",
+        "best_height_m": 4.0,
+        "effective_storage_m3": 4852.12,
+        "cost_proxy": 495.99,
+        "submerged_ha": 0.1298,
+        "score_balanced": 0.6218,
+        "score_water_first": 0.5514,
+        "score_low_cost": 0.6569,
+        "pareto_front": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.53119,
+          15.25246
+        ]
+      },
+      "properties": {
+        "site_id": 2505,
+        "ahp_score": 72.25,
+        "ml_prob": 0.7322,
+        "agreement_class": "both_high",
+        "best_height_m": 4.0,
+        "effective_storage_m3": 4197.98,
+        "cost_proxy": 416.71,
+        "submerged_ha": 0.1273,
+        "score_balanced": 0.6211,
+        "score_water_first": 0.5186,
+        "score_low_cost": 0.6813,
+        "pareto_front": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.51766,
+          15.60085
+        ]
+      },
+      "properties": {
+        "site_id": 420,
+        "ahp_score": 72.49,
+        "ml_prob": 0.8307,
+        "agreement_class": "both_high",
+        "best_height_m": 4.0,
+        "effective_storage_m3": 3681.31,
+        "cost_proxy": 363.04,
+        "submerged_ha": 0.1338,
+        "score_balanced": 0.615,
+        "score_water_first": 0.49,
+        "score_low_cost": 0.693,
+        "pareto_front": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.392,
+          15.52754
+        ]
+      },
+      "properties": {
+        "site_id": 621,
+        "ahp_score": 71.69,
+        "ml_prob": 0.7309,
+        "agreement_class": "both_high",
+        "best_height_m": 4.0,
+        "effective_storage_m3": 3225.56,
+        "cost_proxy": 294.58,
+        "submerged_ha": 0.189,
+        "score_balanced": 0.6004,
+        "score_water_first": 0.4622,
+        "score_low_cost": 0.694,
+        "pareto_front": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.38654,
+          15.63899
+        ]
+      },
+      "properties": {
+        "site_id": 1713,
+        "ahp_score": 66.41,
+        "ml_prob": 0.6054,
+        "agreement_class": "both_high",
+        "best_height_m": 4.0,
+        "effective_storage_m3": 3023.61,
+        "cost_proxy": 379.72,
+        "submerged_ha": 0.092,
+        "score_balanced": 0.5956,
+        "score_water_first": 0.4441,
+        "score_low_cost": 0.6878,
+        "pareto_front": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.46782,
+          15.56056
+        ]
+      },
+      "properties": {
+        "site_id": 2753,
+        "ahp_score": 67.5,
+        "ml_prob": 0.6153,
+        "agreement_class": "both_high",
+        "best_height_m": 1.5,
+        "effective_storage_m3": 162.32,
+        "cost_proxy": 78.66,
+        "submerged_ha": 0.0277,
+        "score_balanced": 0.5953,
+        "score_water_first": 0.2991,
+        "score_low_cost": 0.7938,
+        "pareto_front": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.37462,
+          15.54227
+        ]
+      },
+      "properties": {
+        "site_id": 214,
+        "ahp_score": 66.5,
+        "ml_prob": 0.7318,
+        "agreement_class": "both_high",
+        "best_height_m": 4.0,
+        "effective_storage_m3": 4006.01,
+        "cost_proxy": 530.14,
+        "submerged_ha": 0.0721,
+        "score_balanced": 0.5939,
+        "score_water_first": 0.4905,
+        "score_low_cost": 0.6457,
+        "pareto_front": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.25057,
+          15.64581
+        ]
+      },
+      "properties": {
+        "site_id": 178,
+        "ahp_score": 67.46,
+        "ml_prob": 0.551,
+        "agreement_class": "both_high",
+        "best_height_m": 1.5,
+        "effective_storage_m3": 215.87,
+        "cost_proxy": 104.72,
+        "submerged_ha": 0.0296,
+        "score_balanced": 0.5884,
+        "score_water_first": 0.2979,
+        "score_low_cost": 0.782,
+        "pareto_front": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.23879,
+          15.51234
+        ]
+      },
+      "properties": {
+        "site_id": 1733,
+        "ahp_score": 69.67,
+        "ml_prob": 0.6832,
+        "agreement_class": "both_high",
+        "best_height_m": 1.5,
+        "effective_storage_m3": 283.39,
+        "cost_proxy": 96.97,
+        "submerged_ha": 0.0516,
+        "score_balanced": 0.5866,
+        "score_water_first": 0.3015,
+        "score_low_cost": 0.7784,
+        "pareto_front": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.31784,
+          15.56397
+        ]
+      },
+      "properties": {
+        "site_id": 295,
+        "ahp_score": 67.2,
+        "ml_prob": 0.5909,
+        "agreement_class": "both_high",
+        "best_height_m": 4.0,
+        "effective_storage_m3": 4933.67,
+        "cost_proxy": 565.9,
+        "submerged_ha": 0.1821,
+        "score_balanced": 0.5853,
+        "score_water_first": 0.5375,
+        "score_low_cost": 0.6055,
+        "pareto_front": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.14059,
+          15.49247
+        ]
+      },
+      "properties": {
+        "site_id": 2107,
+        "ahp_score": 67.82,
+        "ml_prob": 0.7803,
+        "agreement_class": "both_high",
+        "best_height_m": 1.5,
+        "effective_storage_m3": 186.56,
+        "cost_proxy": 126.38,
+        "submerged_ha": 0.0216,
+        "score_balanced": 0.5826,
+        "score_water_first": 0.2928,
+        "score_low_cost": 0.7743,
+        "pareto_front": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.33012,
+          15.63717
+        ]
+      },
+      "properties": {
+        "site_id": 1135,
+        "ahp_score": 66.49,
+        "ml_prob": 0.6429,
+        "agreement_class": "both_high",
+        "best_height_m": 1.5,
+        "effective_storage_m3": 256.13,
+        "cost_proxy": 128.08,
+        "submerged_ha": 0.0345,
+        "score_balanced": 0.5808,
+        "score_water_first": 0.2959,
+        "score_low_cost": 0.77,
+        "pareto_front": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.20967,
+          15.49917
+        ]
+      },
+      "properties": {
+        "site_id": 835,
+        "ahp_score": 67.28,
+        "ml_prob": 0.5664,
+        "agreement_class": "both_high",
+        "best_height_m": 3.5,
+        "effective_storage_m3": 2482.36,
+        "cost_proxy": 252.21,
+        "submerged_ha": 0.1986,
+        "score_balanced": 0.58,
+        "score_water_first": 0.4144,
+        "score_low_cost": 0.6945,
+        "pareto_front": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.47745,
+          15.56992
+        ]
+      },
+      "properties": {
+        "site_id": 2918,
+        "ahp_score": 70.07,
+        "ml_prob": 0.7998,
+        "agreement_class": "both_high",
+        "best_height_m": 1.5,
+        "effective_storage_m3": 468.63,
+        "cost_proxy": 128.86,
+        "submerged_ha": 0.0853,
+        "score_balanced": 0.5729,
+        "score_water_first": 0.3047,
+        "score_low_cost": 0.7543,
+        "pareto_front": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.56412,
+          15.40947
+        ]
+      },
+      "properties": {
+        "site_id": 1317,
+        "ahp_score": 68.92,
+        "ml_prob": 0.6096,
+        "agreement_class": "both_high",
+        "best_height_m": 1.5,
+        "effective_storage_m3": 214.49,
+        "cost_proxy": 181.49,
+        "submerged_ha": 0.0185,
+        "score_balanced": 0.5668,
+        "score_water_first": 0.2849,
+        "score_low_cost": 0.7504,
+        "pareto_front": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.14778,
+          15.57319
+        ]
+      },
+      "properties": {
+        "site_id": 2279,
+        "ahp_score": 67.89,
+        "ml_prob": 0.7922,
+        "agreement_class": "both_high",
+        "best_height_m": 1.5,
+        "effective_storage_m3": 215.89,
+        "cost_proxy": 197.69,
+        "submerged_ha": 0.0272,
+        "score_balanced": 0.5587,
+        "score_water_first": 0.2809,
+        "score_low_cost": 0.7394,
+        "pareto_front": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.55766,
+          15.17703
+        ]
+      },
+      "properties": {
+        "site_id": 1602,
+        "ahp_score": 73.85,
+        "ml_prob": 0.6964,
+        "agreement_class": "both_high",
+        "best_height_m": 1.5,
+        "effective_storage_m3": 597.96,
+        "cost_proxy": 265.15,
+        "submerged_ha": 0.028,
+        "score_balanced": 0.5523,
+        "score_water_first": 0.2961,
+        "score_low_cost": 0.7155,
+        "pareto_front": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.35401,
+          15.54317
+        ]
+      },
+      "properties": {
+        "site_id": 2405,
+        "ahp_score": 66.04,
+        "ml_prob": 0.7061,
+        "agreement_class": "both_high",
+        "best_height_m": 1.5,
+        "effective_storage_m3": 271.32,
+        "cost_proxy": 305.03,
+        "submerged_ha": 0.0109,
+        "score_balanced": 0.5312,
+        "score_water_first": 0.267,
+        "score_low_cost": 0.6968,
+        "pareto_front": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.30602,
+          15.26583
+        ]
+      },
+      "properties": {
+        "site_id": 95,
+        "ahp_score": 65.39,
+        "ml_prob": 0.5679,
+        "agreement_class": "both_high",
+        "best_height_m": 4.0,
+        "effective_storage_m3": 8560.34,
+        "cost_proxy": 538.41,
+        "submerged_ha": 0.4722,
+        "score_balanced": 0.6518,
+        "score_water_first": 0.7706,
+        "score_low_cost": 0.5811,
+        "pareto_front": 2
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.56685,
+          15.37312
+        ]
+      },
+      "properties": {
+        "site_id": 1332,
+        "ahp_score": 65.29,
+        "ml_prob": 0.7144,
+        "agreement_class": "both_high",
+        "best_height_m": 4.0,
+        "effective_storage_m3": 8587.54,
+        "cost_proxy": 589.02,
+        "submerged_ha": 0.5174,
+        "score_balanced": 0.6217,
+        "score_water_first": 0.7573,
+        "score_low_cost": 0.5404,
+        "pareto_front": 2
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.27553,
+          15.60782
+        ]
+      },
+      "properties": {
+        "site_id": 2820,
+        "ahp_score": 65.07,
+        "ml_prob": 0.6073,
+        "agreement_class": "both_high",
+        "best_height_m": 4.0,
+        "effective_storage_m3": 9049.75,
+        "cost_proxy": 564.31,
+        "submerged_ha": 0.6184,
+        "score_balanced": 0.6163,
+        "score_water_first": 0.7826,
+        "score_low_cost": 0.5222,
+        "pareto_front": 2
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.06662,
+          15.54048
+        ]
+      },
+      "properties": {
+        "site_id": 642,
+        "ahp_score": 65.39,
+        "ml_prob": 0.661,
+        "agreement_class": "both_high",
+        "best_height_m": 4.0,
+        "effective_storage_m3": 8277.95,
+        "cost_proxy": 777.26,
+        "submerged_ha": 0.3256,
+        "score_balanced": 0.6094,
+        "score_water_first": 0.7243,
+        "score_low_cost": 0.5206,
+        "pareto_front": 2
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.45334,
+          15.48949
+        ]
+      },
+      "properties": {
+        "site_id": 1525,
+        "ahp_score": 73.21,
+        "ml_prob": 0.7837,
+        "agreement_class": "both_high",
+        "best_height_m": 4.0,
+        "effective_storage_m3": 8873.48,
+        "cost_proxy": 640.76,
+        "submerged_ha": 0.5494,
+        "score_balanced": 0.6063,
+        "score_water_first": 0.7644,
+        "score_low_cost": 0.5097,
+        "pareto_front": 2
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.53004,
+          15.30294
+        ]
+      },
+      "properties": {
+        "site_id": 1974,
+        "ahp_score": 72.97,
+        "ml_prob": 0.8002,
+        "agreement_class": "both_high",
+        "best_height_m": 4.0,
+        "effective_storage_m3": 6145.72,
+        "cost_proxy": 585.49,
+        "submerged_ha": 0.2863,
+        "score_balanced": 0.5957,
+        "score_water_first": 0.6091,
+        "score_low_cost": 0.5811,
+        "pareto_front": 2
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.22539,
+          15.28161
+        ]
+      },
+      "properties": {
+        "site_id": 1787,
+        "ahp_score": 67.36,
+        "ml_prob": 0.6219,
+        "agreement_class": "both_high",
+        "best_height_m": 4.0,
+        "effective_storage_m3": 7173.67,
+        "cost_proxy": 600.99,
+        "submerged_ha": 0.4041,
+        "score_balanced": 0.5954,
+        "score_water_first": 0.6662,
+        "score_low_cost": 0.5494,
+        "pareto_front": 2
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.26432,
+          15.37173
+        ]
+      },
+      "properties": {
+        "site_id": 1921,
+        "ahp_score": 72.3,
+        "ml_prob": 0.7699,
+        "agreement_class": "both_high",
+        "best_height_m": 4.0,
+        "effective_storage_m3": 4278.66,
+        "cost_proxy": 501.52,
+        "submerged_ha": 0.1316,
+        "score_balanced": 0.5954,
+        "score_water_first": 0.5081,
+        "score_low_cost": 0.6416,
+        "pareto_front": 2
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.40665,
+          15.53281
+        ]
+      },
+      "properties": {
+        "site_id": 53,
+        "ahp_score": 68.21,
+        "ml_prob": 0.6747,
+        "agreement_class": "both_high",
+        "best_height_m": 4.0,
+        "effective_storage_m3": 5653.9,
+        "cost_proxy": 471.48,
+        "submerged_ha": 0.3501,
+        "score_balanced": 0.5918,
+        "score_water_first": 0.5861,
+        "score_low_cost": 0.5992,
+        "pareto_front": 2
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.45239,
+          15.11695
+        ]
+      },
+      "properties": {
+        "site_id": 69,
+        "ahp_score": 66.12,
+        "ml_prob": 0.5592,
+        "agreement_class": "both_high",
+        "best_height_m": 4.0,
+        "effective_storage_m3": 5295.95,
+        "cost_proxy": 434.72,
+        "submerged_ha": 0.3473,
+        "score_balanced": 0.5897,
+        "score_water_first": 0.5671,
+        "score_low_cost": 0.61,
+        "pareto_front": 2
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.39413,
+          15.24155
+        ]
+      },
+      "properties": {
+        "site_id": 2172,
+        "ahp_score": 67.78,
+        "ml_prob": 0.7391,
+        "agreement_class": "both_high",
+        "best_height_m": 4.0,
+        "effective_storage_m3": 4630.12,
+        "cost_proxy": 554.97,
+        "submerged_ha": 0.1555,
+        "score_balanced": 0.5848,
+        "score_water_first": 0.5207,
+        "score_low_cost": 0.6146,
+        "pareto_front": 2
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.17193,
+          15.59087
+        ]
+      },
+      "properties": {
+        "site_id": 1021,
+        "ahp_score": 73.79,
+        "ml_prob": 0.7768,
+        "agreement_class": "both_high",
+        "best_height_m": 4.0,
+        "effective_storage_m3": 5819.68,
+        "cost_proxy": 439.15,
+        "submerged_ha": 0.4277,
+        "score_balanced": 0.584,
+        "score_water_first": 0.5942,
+        "score_low_cost": 0.5875,
+        "pareto_front": 2
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.12771,
+          15.20705
+        ]
+      },
+      "properties": {
+        "site_id": 26,
+        "ahp_score": 65.44,
+        "ml_prob": 0.6926,
+        "agreement_class": "both_high",
+        "best_height_m": 4.0,
+        "effective_storage_m3": 4823.13,
+        "cost_proxy": 414.52,
+        "submerged_ha": 0.3396,
+        "score_balanced": 0.579,
+        "score_water_first": 0.5372,
+        "score_low_cost": 0.6126,
+        "pareto_front": 2
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.52022,
+          15.47081
+        ]
+      },
+      "properties": {
+        "site_id": 1992,
+        "ahp_score": 71.19,
+        "ml_prob": 0.6644,
+        "agreement_class": "both_high",
+        "best_height_m": 4.0,
+        "effective_storage_m3": 2910.52,
+        "cost_proxy": 393.86,
+        "submerged_ha": 0.1159,
+        "score_balanced": 0.5784,
+        "score_water_first": 0.43,
+        "score_low_cost": 0.6694,
+        "pareto_front": 2
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.0844,
+          15.20109
+        ]
+      },
+      "properties": {
+        "site_id": 2809,
+        "ahp_score": 66.79,
+        "ml_prob": 0.6079,
+        "agreement_class": "both_high",
+        "best_height_m": 4.0,
+        "effective_storage_m3": 5256.32,
+        "cost_proxy": 617.63,
+        "submerged_ha": 0.1967,
+        "score_balanced": 0.5771,
+        "score_water_first": 0.5495,
+        "score_low_cost": 0.5824,
+        "pareto_front": 2
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.08501,
+          15.41445
+        ]
+      },
+      "properties": {
+        "site_id": 144,
+        "ahp_score": 68.86,
+        "ml_prob": 0.68,
+        "agreement_class": "both_high",
+        "best_height_m": 1.5,
+        "effective_storage_m3": 306.0,
+        "cost_proxy": 154.26,
+        "submerged_ha": 0.0354,
+        "score_balanced": 0.574,
+        "score_water_first": 0.2945,
+        "score_low_cost": 0.7585,
+        "pareto_front": 2
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.3809,
+          15.32793
+        ]
+      },
+      "properties": {
+        "site_id": 2861,
+        "ahp_score": 68.79,
+        "ml_prob": 0.6013,
+        "agreement_class": "both_high",
+        "best_height_m": 1.5,
+        "effective_storage_m3": 242.01,
+        "cost_proxy": 134.96,
+        "submerged_ha": 0.047,
+        "score_balanced": 0.5739,
+        "score_water_first": 0.2919,
+        "score_low_cost": 0.7616,
+        "pareto_front": 2
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.1744,
+          15.43188
+        ]
+      },
+      "properties": {
+        "site_id": 784,
+        "ahp_score": 69.7,
+        "ml_prob": 0.5839,
+        "agreement_class": "both_high",
+        "best_height_m": 1.5,
+        "effective_storage_m3": 328.8,
+        "cost_proxy": 137.87,
+        "submerged_ha": 0.0588,
+        "score_balanced": 0.5727,
+        "score_water_first": 0.2962,
+        "score_low_cost": 0.7574,
+        "pareto_front": 2
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.39082,
+          15.47423
+        ]
+      },
+      "properties": {
+        "site_id": 1316,
+        "ahp_score": 66.32,
+        "ml_prob": 0.6712,
+        "agreement_class": "both_high",
+        "best_height_m": 4.0,
+        "effective_storage_m3": 3529.7,
+        "cost_proxy": 448.66,
+        "submerged_ha": 0.1627,
+        "score_balanced": 0.5712,
+        "score_water_first": 0.4591,
+        "score_low_cost": 0.6385,
+        "pareto_front": 2
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.50099,
+          15.55972
+        ]
+      },
+      "properties": {
+        "site_id": 2791,
+        "ahp_score": 70.82,
+        "ml_prob": 0.7215,
+        "agreement_class": "both_high",
+        "best_height_m": 1.5,
+        "effective_storage_m3": 385.3,
+        "cost_proxy": 191.1,
+        "submerged_ha": 0.0432,
+        "score_balanced": 0.5627,
+        "score_water_first": 0.2924,
+        "score_low_cost": 0.7398,
+        "pareto_front": 2
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.4669,
+          15.44202
+        ]
+      },
+      "properties": {
+        "site_id": 1800,
+        "ahp_score": 69.47,
+        "ml_prob": 0.8078,
+        "agreement_class": "both_high",
+        "best_height_m": 1.5,
+        "effective_storage_m3": 454.02,
+        "cost_proxy": 198.29,
+        "submerged_ha": 0.0464,
+        "score_balanced": 0.5622,
+        "score_water_first": 0.2957,
+        "score_low_cost": 0.7366,
+        "pareto_front": 2
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.36487,
+          15.61128
+        ]
+      },
+      "properties": {
+        "site_id": 2190,
+        "ahp_score": 65.38,
+        "ml_prob": 0.6418,
+        "agreement_class": "both_high",
+        "best_height_m": 1.5,
+        "effective_storage_m3": 536.33,
+        "cost_proxy": 180.38,
+        "submerged_ha": 0.0826,
+        "score_balanced": 0.5598,
+        "score_water_first": 0.3004,
+        "score_low_cost": 0.7326,
+        "pareto_front": 2
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.47807,
+          15.31848
+        ]
+      },
+      "properties": {
+        "site_id": 1400,
+        "ahp_score": 70.18,
+        "ml_prob": 0.7094,
+        "agreement_class": "both_high",
+        "best_height_m": 4.0,
+        "effective_storage_m3": 7149.15,
+        "cost_proxy": 537.18,
+        "submerged_ha": 0.5779,
+        "score_balanced": 0.5588,
+        "score_water_first": 0.6537,
+        "score_low_cost": 0.5109,
+        "pareto_front": 2
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.22009,
+          15.46939
+        ]
+      },
+      "properties": {
+        "site_id": 653,
+        "ahp_score": 66.64,
+        "ml_prob": 0.6937,
+        "agreement_class": "both_high",
+        "best_height_m": 1.5,
+        "effective_storage_m3": 191.95,
+        "cost_proxy": 205.1,
+        "submerged_ha": 0.0222,
+        "score_balanced": 0.5569,
+        "score_water_first": 0.2784,
+        "score_low_cost": 0.7374,
+        "pareto_front": 2
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.10923,
+          15.27609
+        ]
+      },
+      "properties": {
+        "site_id": 2238,
+        "ahp_score": 69.89,
+        "ml_prob": 0.5779,
+        "agreement_class": "both_high",
+        "best_height_m": 4.0,
+        "effective_storage_m3": 5116.85,
+        "cost_proxy": 608.34,
+        "submerged_ha": 0.2571,
+        "score_balanced": 0.5547,
+        "score_water_first": 0.5332,
+        "score_low_cost": 0.5602,
+        "pareto_front": 2
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.35495,
+          15.51128
+        ]
+      },
+      "properties": {
+        "site_id": 2859,
+        "ahp_score": 68.63,
+        "ml_prob": 0.686,
+        "agreement_class": "both_high",
+        "best_height_m": 1.5,
+        "effective_storage_m3": 571.12,
+        "cost_proxy": 182.09,
+        "submerged_ha": 0.1133,
+        "score_balanced": 0.5507,
+        "score_water_first": 0.2986,
+        "score_low_cost": 0.7206,
+        "pareto_front": 2
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.07472,
+          15.62013
+        ]
+      },
+      "properties": {
+        "site_id": 1459,
+        "ahp_score": 72.54,
+        "ml_prob": 0.7268,
+        "agreement_class": "both_high",
+        "best_height_m": 1.5,
+        "effective_storage_m3": 642.68,
+        "cost_proxy": 184.99,
+        "submerged_ha": 0.1267,
+        "score_balanced": 0.5484,
+        "score_water_first": 0.3016,
+        "score_low_cost": 0.7155,
+        "pareto_front": 2
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.53119,
+          15.12779
+        ]
+      },
+      "properties": {
+        "site_id": 1669,
+        "ahp_score": 67.16,
+        "ml_prob": 0.5735,
+        "agreement_class": "both_high",
+        "best_height_m": 1.5,
+        "effective_storage_m3": 144.17,
+        "cost_proxy": 303.67,
+        "submerged_ha": 0.0212,
+        "score_balanced": 0.5229,
+        "score_water_first": 0.2565,
+        "score_low_cost": 0.6907,
+        "pareto_front": 2
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.17107,
+          15.28776
+        ]
+      },
+      "properties": {
+        "site_id": 987,
+        "ahp_score": 70.23,
+        "ml_prob": 0.573,
+        "agreement_class": "both_high",
+        "best_height_m": 2.0,
+        "effective_storage_m3": 690.55,
+        "cost_proxy": 350.17,
+        "submerged_ha": 0.0485,
+        "score_balanced": 0.5217,
+        "score_water_first": 0.2843,
+        "score_low_cost": 0.6697,
+        "pareto_front": 2
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.2826,
+          15.53652
+        ]
+      },
+      "properties": {
+        "site_id": 2258,
+        "ahp_score": 68.33,
+        "ml_prob": 0.707,
+        "agreement_class": "both_high",
+        "best_height_m": 4.0,
+        "effective_storage_m3": 4784.15,
+        "cost_proxy": 733.01,
+        "submerged_ha": 0.1938,
+        "score_balanced": 0.5205,
+        "score_water_first": 0.4937,
+        "score_low_cost": 0.5196,
+        "pareto_front": 2
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.56674,
+          15.24587
+        ]
+      },
+      "properties": {
+        "site_id": 2162,
+        "ahp_score": 69.46,
+        "ml_prob": 0.6674,
+        "agreement_class": "both_high",
+        "best_height_m": 1.5,
+        "effective_storage_m3": 314.6,
+        "cost_proxy": 430.26,
+        "submerged_ha": 0.0255,
+        "score_balanced": 0.4872,
+        "score_water_first": 0.2448,
+        "score_low_cost": 0.6333,
+        "pareto_front": 2
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.26151,
+          15.55991
+        ]
+      },
+      "properties": {
+        "site_id": 2582,
+        "ahp_score": 69.5,
+        "ml_prob": 0.7542,
+        "agreement_class": "both_high",
+        "best_height_m": 3.0,
+        "effective_storage_m3": 1887.09,
+        "cost_proxy": 596.46,
+        "submerged_ha": 0.0925,
+        "score_balanced": 0.4769,
+        "score_water_first": 0.3202,
+        "score_low_cost": 0.5624,
+        "pareto_front": 2
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.57911,
+          15.31696
+        ]
+      },
+      "properties": {
+        "site_id": 1171,
+        "ahp_score": 67.26,
+        "ml_prob": 0.6672,
+        "agreement_class": "both_high",
+        "best_height_m": 4.0,
+        "effective_storage_m3": 8070.18,
+        "cost_proxy": 561.21,
+        "submerged_ha": 0.571,
+        "score_balanced": 0.5917,
+        "score_water_first": 0.7176,
+        "score_low_cost": 0.5217,
+        "pareto_front": 3
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.53555,
+          15.52075
+        ]
+      },
+      "properties": {
+        "site_id": 64,
+        "ahp_score": 67.86,
+        "ml_prob": 0.5939,
+        "agreement_class": "both_high",
+        "best_height_m": 4.0,
+        "effective_storage_m3": 6154.86,
+        "cost_proxy": 544.39,
+        "submerged_ha": 0.4231,
+        "score_balanced": 0.5651,
+        "score_water_first": 0.5996,
+        "score_low_cost": 0.5471,
+        "pareto_front": 3
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.41625,
+          15.5813
+        ]
+      },
+      "properties": {
+        "site_id": 2980,
+        "ahp_score": 70.82,
+        "ml_prob": 0.7412,
+        "agreement_class": "both_high",
+        "best_height_m": 1.5,
+        "effective_storage_m3": 335.81,
+        "cost_proxy": 168.02,
+        "submerged_ha": 0.0572,
+        "score_balanced": 0.5637,
+        "score_water_first": 0.2913,
+        "score_low_cost": 0.7441,
+        "pareto_front": 3
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.50106,
+          15.60025
+        ]
+      },
+      "properties": {
+        "site_id": 577,
+        "ahp_score": 67.72,
+        "ml_prob": 0.6275,
+        "agreement_class": "both_high",
+        "best_height_m": 1.5,
+        "effective_storage_m3": 265.92,
+        "cost_proxy": 178.74,
+        "submerged_ha": 0.0418,
+        "score_balanced": 0.5622,
+        "score_water_first": 0.2862,
+        "score_low_cost": 0.7436,
+        "pareto_front": 3
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.5307,
+          15.45741
+        ]
+      },
+      "properties": {
+        "site_id": 2837,
+        "ahp_score": 70.19,
+        "ml_prob": 0.6958,
+        "agreement_class": "both_high",
+        "best_height_m": 1.5,
+        "effective_storage_m3": 483.95,
+        "cost_proxy": 187.86,
+        "submerged_ha": 0.0642,
+        "score_balanced": 0.5611,
+        "score_water_first": 0.2975,
+        "score_low_cost": 0.7352,
+        "pareto_front": 3
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.49039,
+          15.44696
+        ]
+      },
+      "properties": {
+        "site_id": 586,
+        "ahp_score": 67.06,
+        "ml_prob": 0.6231,
+        "agreement_class": "both_high",
+        "best_height_m": 1.5,
+        "effective_storage_m3": 423.73,
+        "cost_proxy": 208.39,
+        "submerged_ha": 0.0541,
+        "score_balanced": 0.5551,
+        "score_water_first": 0.2906,
+        "score_low_cost": 0.7283,
+        "pareto_front": 3
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.24821,
+          15.50952
+        ]
+      },
+      "properties": {
+        "site_id": 2654,
+        "ahp_score": 70.2,
+        "ml_prob": 0.7161,
+        "agreement_class": "both_high",
+        "best_height_m": 1.5,
+        "effective_storage_m3": 377.67,
+        "cost_proxy": 203.6,
+        "submerged_ha": 0.057,
+        "score_balanced": 0.5539,
+        "score_water_first": 0.2877,
+        "score_low_cost": 0.7284,
+        "pareto_front": 3
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.1257,
+          15.4879
+        ]
+      },
+      "properties": {
+        "site_id": 2227,
+        "ahp_score": 66.68,
+        "ml_prob": 0.5831,
+        "agreement_class": "both_high",
+        "best_height_m": 1.5,
+        "effective_storage_m3": 552.7,
+        "cost_proxy": 195.23,
+        "submerged_ha": 0.0986,
+        "score_balanced": 0.5504,
+        "score_water_first": 0.2967,
+        "score_low_cost": 0.7198,
+        "pareto_front": 3
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.5245,
+          15.55473
+        ]
+      },
+      "properties": {
+        "site_id": 2574,
+        "ahp_score": 73.33,
+        "ml_prob": 0.7818,
+        "agreement_class": "both_high",
+        "best_height_m": 1.5,
+        "effective_storage_m3": 524.19,
+        "cost_proxy": 205.07,
+        "submerged_ha": 0.0859,
+        "score_balanced": 0.5501,
+        "score_water_first": 0.2944,
+        "score_low_cost": 0.7196,
+        "pareto_front": 3
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.28662,
+          15.38483
+        ]
+      },
+      "properties": {
+        "site_id": 2955,
+        "ahp_score": 71.71,
+        "ml_prob": 0.6412,
+        "agreement_class": "both_high",
+        "best_height_m": 4.0,
+        "effective_storage_m3": 5524.46,
+        "cost_proxy": 613.26,
+        "submerged_ha": 0.3227,
+        "score_balanced": 0.5488,
+        "score_water_first": 0.5536,
+        "score_low_cost": 0.5409,
+        "pareto_front": 3
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.52753,
+          15.30474
+        ]
+      },
+      "properties": {
+        "site_id": 522,
+        "ahp_score": 71.2,
+        "ml_prob": 0.6707,
+        "agreement_class": "both_high",
+        "best_height_m": 1.5,
+        "effective_storage_m3": 244.93,
+        "cost_proxy": 223.56,
+        "submerged_ha": 0.0407,
+        "score_balanced": 0.5471,
+        "score_water_first": 0.2764,
+        "score_low_cost": 0.7227,
+        "pareto_front": 3
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.3136,
+          15.47739
+        ]
+      },
+      "properties": {
+        "site_id": 1128,
+        "ahp_score": 65.7,
+        "ml_prob": 0.6265,
+        "agreement_class": "both_high",
+        "best_height_m": 1.5,
+        "effective_storage_m3": 177.77,
+        "cost_proxy": 235.14,
+        "submerged_ha": 0.0289,
+        "score_balanced": 0.5443,
+        "score_water_first": 0.2708,
+        "score_low_cost": 0.7204,
+        "pareto_front": 3
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.24545,
+          15.32477
+        ]
+      },
+      "properties": {
+        "site_id": 1282,
+        "ahp_score": 72.11,
+        "ml_prob": 0.6913,
+        "agreement_class": "both_high",
+        "best_height_m": 1.5,
+        "effective_storage_m3": 311.92,
+        "cost_proxy": 238.81,
+        "submerged_ha": 0.0478,
+        "score_balanced": 0.5426,
+        "score_water_first": 0.2775,
+        "score_low_cost": 0.7142,
+        "pareto_front": 3
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.42723,
+          15.41727
+        ]
+      },
+      "properties": {
+        "site_id": 1265,
+        "ahp_score": 65.77,
+        "ml_prob": 0.5896,
+        "agreement_class": "both_high",
+        "best_height_m": 4.0,
+        "effective_storage_m3": 7599.11,
+        "cost_proxy": 683.52,
+        "submerged_ha": 0.5402,
+        "score_balanced": 0.542,
+        "score_water_first": 0.6642,
+        "score_low_cost": 0.4666,
+        "pareto_front": 3
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.49381,
+          15.31864
+        ]
+      },
+      "properties": {
+        "site_id": 1273,
+        "ahp_score": 70.95,
+        "ml_prob": 0.8022,
+        "agreement_class": "both_high",
+        "best_height_m": 4.0,
+        "effective_storage_m3": 4249.55,
+        "cost_proxy": 582.98,
+        "submerged_ha": 0.216,
+        "score_balanced": 0.54,
+        "score_water_first": 0.4797,
+        "score_low_cost": 0.57,
+        "pareto_front": 3
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.26003,
+          15.57798
+        ]
+      },
+      "properties": {
+        "site_id": 2275,
+        "ahp_score": 71.9,
+        "ml_prob": 0.7538,
+        "agreement_class": "both_high",
+        "best_height_m": 1.5,
+        "effective_storage_m3": 353.29,
+        "cost_proxy": 257.24,
+        "submerged_ha": 0.0475,
+        "score_balanced": 0.5384,
+        "score_water_first": 0.2771,
+        "score_low_cost": 0.7065,
+        "pareto_front": 3
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.56774,
+          15.2279
+        ]
+      },
+      "properties": {
+        "site_id": 2847,
+        "ahp_score": 69.12,
+        "ml_prob": 0.6163,
+        "agreement_class": "both_high",
+        "best_height_m": 4.0,
+        "effective_storage_m3": 5023.98,
+        "cost_proxy": 643.23,
+        "submerged_ha": 0.2726,
+        "score_balanced": 0.5343,
+        "score_water_first": 0.5179,
+        "score_low_cost": 0.5359,
+        "pareto_front": 3
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.34229,
+          15.26282
+        ]
+      },
+      "properties": {
+        "site_id": 931,
+        "ahp_score": 66.76,
+        "ml_prob": 0.5762,
+        "agreement_class": "both_high",
+        "best_height_m": 1.5,
+        "effective_storage_m3": 287.81,
+        "cost_proxy": 282.72,
+        "submerged_ha": 0.0358,
+        "score_balanced": 0.5311,
+        "score_water_first": 0.2691,
+        "score_low_cost": 0.6978,
+        "pareto_front": 3
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.55417,
+          15.37541
+        ]
+      },
+      "properties": {
+        "site_id": 203,
+        "ahp_score": 71.8,
+        "ml_prob": 0.7684,
+        "agreement_class": "both_high",
+        "best_height_m": 3.5,
+        "effective_storage_m3": 2998.16,
+        "cost_proxy": 485.74,
+        "submerged_ha": 0.2082,
+        "score_balanced": 0.522,
+        "score_water_first": 0.4073,
+        "score_low_cost": 0.5923,
+        "pareto_front": 3
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.23628,
+          15.60653
+        ]
+      },
+      "properties": {
+        "site_id": 265,
+        "ahp_score": 72.81,
+        "ml_prob": 0.7731,
+        "agreement_class": "both_high",
+        "best_height_m": 4.0,
+        "effective_storage_m3": 3503.41,
+        "cost_proxy": 605.37,
+        "submerged_ha": 0.1685,
+        "score_balanced": 0.5169,
+        "score_water_first": 0.4271,
+        "score_low_cost": 0.5624,
+        "pareto_front": 3
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.30014,
+          15.26168
+        ]
+      },
+      "properties": {
+        "site_id": 2550,
+        "ahp_score": 70.65,
+        "ml_prob": 0.6792,
+        "agreement_class": "both_high",
+        "best_height_m": 4.0,
+        "effective_storage_m3": 4140.13,
+        "cost_proxy": 694.41,
+        "submerged_ha": 0.1739,
+        "score_balanced": 0.5126,
+        "score_water_first": 0.4563,
+        "score_low_cost": 0.532,
+        "pareto_front": 3
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.43876,
+          15.50579
+        ]
+      },
+      "properties": {
+        "site_id": 1172,
+        "ahp_score": 68.75,
+        "ml_prob": 0.6347,
+        "agreement_class": "both_high",
+        "best_height_m": 3.0,
+        "effective_storage_m3": 3696.15,
+        "cost_proxy": 507.33,
+        "submerged_ha": 0.3618,
+        "score_balanced": 0.4942,
+        "score_water_first": 0.4344,
+        "score_low_cost": 0.5369,
+        "pareto_front": 3
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.4922,
+          15.51031
+        ]
+      },
+      "properties": {
+        "site_id": 256,
+        "ahp_score": 72.06,
+        "ml_prob": 0.6778,
+        "agreement_class": "both_high",
+        "best_height_m": 4.0,
+        "effective_storage_m3": 4595.93,
+        "cost_proxy": 846.98,
+        "submerged_ha": 0.1846,
+        "score_balanced": 0.4783,
+        "score_water_first": 0.4598,
+        "score_low_cost": 0.4659,
+        "pareto_front": 3
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.48326,
+          15.19624
+        ]
+      },
+      "properties": {
+        "site_id": 2743,
+        "ahp_score": 69.5,
+        "ml_prob": 0.6721,
+        "agreement_class": "both_high",
+        "best_height_m": 1.5,
+        "effective_storage_m3": 440.89,
+        "cost_proxy": 206.25,
+        "submerged_ha": 0.0768,
+        "score_balanced": 0.5492,
+        "score_water_first": 0.2893,
+        "score_low_cost": 0.7208,
+        "pareto_front": 4
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.52209,
+          15.22297
+        ]
+      },
+      "properties": {
+        "site_id": 1941,
+        "ahp_score": 70.31,
+        "ml_prob": 0.6773,
+        "agreement_class": "both_high",
+        "best_height_m": 1.5,
+        "effective_storage_m3": 244.56,
+        "cost_proxy": 217.3,
+        "submerged_ha": 0.0436,
+        "score_balanced": 0.5481,
+        "score_water_first": 0.2771,
+        "score_low_cost": 0.7244,
+        "pareto_front": 4
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.35721,
+          15.34888
+        ]
+      },
+      "properties": {
+        "site_id": 2053,
+        "ahp_score": 67.82,
+        "ml_prob": 0.7697,
+        "agreement_class": "both_high",
+        "best_height_m": 1.5,
+        "effective_storage_m3": 510.94,
+        "cost_proxy": 205.81,
+        "submerged_ha": 0.0923,
+        "score_balanced": 0.5472,
+        "score_water_first": 0.2925,
+        "score_low_cost": 0.7164,
+        "pareto_front": 4
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.1134,
+          15.57298
+        ]
+      },
+      "properties": {
+        "site_id": 1866,
+        "ahp_score": 69.44,
+        "ml_prob": 0.7255,
+        "agreement_class": "both_high",
+        "best_height_m": 1.5,
+        "effective_storage_m3": 439.06,
+        "cost_proxy": 231.22,
+        "submerged_ha": 0.0621,
+        "score_balanced": 0.5457,
+        "score_water_first": 0.2864,
+        "score_low_cost": 0.7148,
+        "pareto_front": 4
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.49431,
+          15.60864
+        ]
+      },
+      "properties": {
+        "site_id": 226,
+        "ahp_score": 66.24,
+        "ml_prob": 0.7866,
+        "agreement_class": "both_high",
+        "best_height_m": 1.5,
+        "effective_storage_m3": 510.28,
+        "cost_proxy": 231.2,
+        "submerged_ha": 0.0738,
+        "score_balanced": 0.5449,
+        "score_water_first": 0.2901,
+        "score_low_cost": 0.7117,
+        "pareto_front": 4
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.10238,
+          15.45146
+        ]
+      },
+      "properties": {
+        "site_id": 997,
+        "ahp_score": 72.97,
+        "ml_prob": 0.7941,
+        "agreement_class": "both_high",
+        "best_height_m": 1.5,
+        "effective_storage_m3": 553.42,
+        "cost_proxy": 249.92,
+        "submerged_ha": 0.0657,
+        "score_balanced": 0.5432,
+        "score_water_first": 0.2908,
+        "score_low_cost": 0.7071,
+        "pareto_front": 4
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.37752,
+          15.36142
+        ]
+      },
+      "properties": {
+        "site_id": 1995,
+        "ahp_score": 73.76,
+        "ml_prob": 0.8088,
+        "agreement_class": "both_high",
+        "best_height_m": 1.5,
+        "effective_storage_m3": 497.29,
+        "cost_proxy": 252.91,
+        "submerged_ha": 0.0643,
+        "score_balanced": 0.5403,
+        "score_water_first": 0.2863,
+        "score_low_cost": 0.705,
+        "pareto_front": 4
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.11814,
+          15.55081
+        ]
+      },
+      "properties": {
+        "site_id": 2697,
+        "ahp_score": 74.17,
+        "ml_prob": 0.7731,
+        "agreement_class": "both_high",
+        "best_height_m": 1.5,
+        "effective_storage_m3": 563.88,
+        "cost_proxy": 212.15,
+        "submerged_ha": 0.116,
+        "score_balanced": 0.5397,
+        "score_water_first": 0.2921,
+        "score_low_cost": 0.7053,
+        "pareto_front": 4
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.24514,
+          15.17208
+        ]
+      },
+      "properties": {
+        "site_id": 217,
+        "ahp_score": 69.8,
+        "ml_prob": 0.5838,
+        "agreement_class": "both_high",
+        "best_height_m": 1.5,
+        "effective_storage_m3": 297.81,
+        "cost_proxy": 253.92,
+        "submerged_ha": 0.0544,
+        "score_balanced": 0.5349,
+        "score_water_first": 0.2728,
+        "score_low_cost": 0.7042,
+        "pareto_front": 4
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.55153,
+          15.31693
+        ]
+      },
+      "properties": {
+        "site_id": 2657,
+        "ahp_score": 65.26,
+        "ml_prob": 0.6143,
+        "agreement_class": "both_high",
+        "best_height_m": 1.5,
+        "effective_storage_m3": 218.04,
+        "cost_proxy": 268.14,
+        "submerged_ha": 0.0394,
+        "score_balanced": 0.5317,
+        "score_water_first": 0.2662,
+        "score_low_cost": 0.7017,
+        "pareto_front": 4
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.53358,
+          15.64756
+        ]
+      },
+      "properties": {
+        "site_id": 2570,
+        "ahp_score": 78.23,
+        "ml_prob": 0.7829,
+        "agreement_class": "both_high",
+        "best_height_m": 1.5,
+        "effective_storage_m3": 336.55,
+        "cost_proxy": 281.23,
+        "submerged_ha": 0.0556,
+        "score_balanced": 0.5272,
+        "score_water_first": 0.2704,
+        "score_low_cost": 0.6918,
+        "pareto_front": 4
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.1505,
+          15.56549
+        ]
+      },
+      "properties": {
+        "site_id": 2650,
+        "ahp_score": 69.22,
+        "ml_prob": 0.5878,
+        "agreement_class": "both_high",
+        "best_height_m": 1.5,
+        "effective_storage_m3": 307.98,
+        "cost_proxy": 296.54,
+        "submerged_ha": 0.0528,
+        "score_balanced": 0.5219,
+        "score_water_first": 0.2658,
+        "score_low_cost": 0.6851,
+        "pareto_front": 4
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.14804,
+          15.43341
+        ]
+      },
+      "properties": {
+        "site_id": 2457,
+        "ahp_score": 68.65,
+        "ml_prob": 0.6085,
+        "agreement_class": "both_high",
+        "best_height_m": 1.5,
+        "effective_storage_m3": 262.98,
+        "cost_proxy": 310.88,
+        "submerged_ha": 0.0418,
+        "score_balanced": 0.5189,
+        "score_water_first": 0.2612,
+        "score_low_cost": 0.6818,
+        "pareto_front": 4
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.54099,
+          15.51939
+        ]
+      },
+      "properties": {
+        "site_id": 371,
+        "ahp_score": 68.85,
+        "ml_prob": 0.6305,
+        "agreement_class": "both_high",
+        "best_height_m": 4.0,
+        "effective_storage_m3": 4356.56,
+        "cost_proxy": 744.15,
+        "submerged_ha": 0.3198,
+        "score_balanced": 0.458,
+        "score_water_first": 0.4439,
+        "score_low_cost": 0.4563,
+        "pareto_front": 4
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.46036,
+          15.51974
+        ]
+      },
+      "properties": {
+        "site_id": 1556,
+        "ahp_score": 68.51,
+        "ml_prob": 0.6669,
+        "agreement_class": "both_high",
+        "best_height_m": 4.0,
+        "effective_storage_m3": 4687.64,
+        "cost_proxy": 766.0,
+        "submerged_ha": 0.3567,
+        "score_balanced": 0.4527,
+        "score_water_first": 0.4593,
+        "score_low_cost": 0.4386,
+        "pareto_front": 4
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.25974,
+          15.60185
+        ]
+      },
+      "properties": {
+        "site_id": 1447,
+        "ahp_score": 76.39,
+        "ml_prob": 0.7912,
+        "agreement_class": "both_high",
+        "best_height_m": 4.0,
+        "effective_storage_m3": 4826.66,
+        "cost_proxy": 899.97,
+        "submerged_ha": 0.3278,
+        "score_balanced": 0.424,
+        "score_water_first": 0.4482,
+        "score_low_cost": 0.3901,
+        "pareto_front": 4
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.41478,
+          15.32118
+        ]
+      },
+      "properties": {
+        "site_id": 2492,
+        "ahp_score": 77.05,
+        "ml_prob": 0.7837,
+        "agreement_class": "both_high",
+        "best_height_m": 3.5,
+        "effective_storage_m3": 1703.21,
+        "cost_proxy": 877.32,
+        "submerged_ha": 0.1069,
+        "score_balanced": 0.3725,
+        "score_water_first": 0.2523,
+        "score_low_cost": 0.4215,
+        "pareto_front": 4
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.10091,
+          15.50122
+        ]
+      },
+      "properties": {
+        "site_id": 2300,
+        "ahp_score": 71.38,
+        "ml_prob": 0.6798,
+        "agreement_class": "both_high",
+        "best_height_m": 1.5,
+        "effective_storage_m3": 369.06,
+        "cost_proxy": 248.29,
+        "submerged_ha": 0.0637,
+        "score_balanced": 0.5367,
+        "score_water_first": 0.2779,
+        "score_low_cost": 0.7047,
+        "pareto_front": 5
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.10518,
+          15.40607
+        ]
+      },
+      "properties": {
+        "site_id": 2720,
+        "ahp_score": 72.8,
+        "ml_prob": 0.7043,
+        "agreement_class": "both_high",
+        "best_height_m": 1.5,
+        "effective_storage_m3": 519.56,
+        "cost_proxy": 232.95,
+        "submerged_ha": 0.0987,
+        "score_balanced": 0.5366,
+        "score_water_first": 0.2872,
+        "score_low_cost": 0.7014,
+        "pareto_front": 5
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.28081,
+          15.34417
+        ]
+      },
+      "properties": {
+        "site_id": 1073,
+        "ahp_score": 69.35,
+        "ml_prob": 0.6785,
+        "agreement_class": "both_high",
+        "best_height_m": 1.5,
+        "effective_storage_m3": 382.13,
+        "cost_proxy": 251.0,
+        "submerged_ha": 0.0628,
+        "score_balanced": 0.5366,
+        "score_water_first": 0.2784,
+        "score_low_cost": 0.7041,
+        "pareto_front": 5
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.39785,
+          15.57114
+        ]
+      },
+      "properties": {
+        "site_id": 116,
+        "ahp_score": 70.27,
+        "ml_prob": 0.6724,
+        "agreement_class": "both_high",
+        "best_height_m": 1.5,
+        "effective_storage_m3": 558.84,
+        "cost_proxy": 228.21,
+        "submerged_ha": 0.1211,
+        "score_balanced": 0.5326,
+        "score_water_first": 0.2881,
+        "score_low_cost": 0.6957,
+        "pareto_front": 5
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.22279,
+          15.52811
+        ]
+      },
+      "properties": {
+        "site_id": 25,
+        "ahp_score": 69.4,
+        "ml_prob": 0.6132,
+        "agreement_class": "both_high",
+        "best_height_m": 1.5,
+        "effective_storage_m3": 465.22,
+        "cost_proxy": 270.44,
+        "submerged_ha": 0.0732,
+        "score_balanced": 0.5304,
+        "score_water_first": 0.2795,
+        "score_low_cost": 0.6927,
+        "pareto_front": 5
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.08694,
+          15.21775
+        ]
+      },
+      "properties": {
+        "site_id": 1235,
+        "ahp_score": 73.63,
+        "ml_prob": 0.6265,
+        "agreement_class": "both_high",
+        "best_height_m": 1.5,
+        "effective_storage_m3": 458.51,
+        "cost_proxy": 265.97,
+        "submerged_ha": 0.08,
+        "score_balanced": 0.5293,
+        "score_water_first": 0.279,
+        "score_low_cost": 0.692,
+        "pareto_front": 5
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.44687,
+          15.43117
+        ]
+      },
+      "properties": {
+        "site_id": 2378,
+        "ahp_score": 67.77,
+        "ml_prob": 0.568,
+        "agreement_class": "both_high",
+        "best_height_m": 1.5,
+        "effective_storage_m3": 518.55,
+        "cost_proxy": 307.1,
+        "submerged_ha": 0.0824,
+        "score_balanced": 0.5176,
+        "score_water_first": 0.2754,
+        "score_low_cost": 0.673,
+        "pareto_front": 5
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.26788,
+          15.52372
+        ]
+      },
+      "properties": {
+        "site_id": 2800,
+        "ahp_score": 69.65,
+        "ml_prob": 0.7356,
+        "agreement_class": "both_high",
+        "best_height_m": 1.5,
+        "effective_storage_m3": 521.7,
+        "cost_proxy": 296.48,
+        "submerged_ha": 0.0895,
+        "score_balanced": 0.5189,
+        "score_water_first": 0.2767,
+        "score_low_cost": 0.6753,
+        "pareto_front": 6
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.37675,
+          15.34138
+        ]
+      },
+      "properties": {
+        "site_id": 2,
+        "ahp_score": 71.22,
+        "ml_prob": 0.6093,
+        "agreement_class": "both_high",
+        "best_height_m": 1.5,
+        "effective_storage_m3": 525.08,
+        "cost_proxy": 308.23,
+        "submerged_ha": 0.0949,
+        "score_balanced": 0.5135,
+        "score_water_first": 0.274,
+        "score_low_cost": 0.6678,
+        "pareto_front": 6
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.22504,
+          15.56694
+        ]
+      },
+      "properties": {
+        "site_id": 1968,
+        "ahp_score": 66.65,
+        "ml_prob": 0.6379,
+        "agreement_class": "both_high",
+        "best_height_m": 1.5,
+        "effective_storage_m3": 436.82,
+        "cost_proxy": 375.63,
+        "submerged_ha": 0.0903,
+        "score_balanced": 0.4892,
+        "score_water_first": 0.2555,
+        "score_low_cost": 0.6362,
+        "pareto_front": 7
+      }
+    }
+  ],
+  "metadata": {
+    "note": "SYNTHETIC - pipeline test, not a real finding.",
+    "coordinate_order": "[lon, lat] per GeoJSON spec (RFC 7946)",
+    "bbox": [
+      75.05,
+      15.1,
+      75.6,
+      15.65
+    ]
+  }
+}

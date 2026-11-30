@@ -38,10 +38,13 @@ paths:
   agreement_sensitivity_csv: "outputs/stage1b_agreement_sensitivity.csv"
   agreement_docs_geojson: "docs/data/agreement_sites.geojson"
   main_dataset_hash_txt: "outputs/stage1b_main_dataset_hash.txt"
+  ranked_sites_csv: "outputs/stage1b_ranked_sites.csv"
+  ranked_docs_geojson: "docs/data/ranked_sites.geojson"
   docs_geojson: "docs/data/recommended_sites.geojson"
-  optimization_top15_csv: "outputs/stage1b_pareto_and_top_sites.csv"
+  optimization_top15_csv: "outputs/stage1b_top15_ranked_sites.csv"
   rank_sensitivity_csv: "outputs/stage1b_rank_sensitivity.csv"
   tradeoff_plot_png: "outputs/stage1b_optimization_tradeoffs.png"
+  nsga2_comparison_csv: "outputs/stage1b_nsga2_validation.csv"
   citations_to_verify_md: "docs/CITATIONS_TO_VERIFY.md"
 
 synthetic_v2:
@@ -187,25 +190,53 @@ agreement:
     both_low: "both_low"
   sensitivity_percentiles: [0.20, 0.30, 0.40]
 
-# ── Step 7: Multi-Objective Optimization ──────────────────────────────────────
+# ── Step 7: Hydrology (SCS Curve Number) & Multi-Objective Optimization ────────
+hydrology:
+  # SCS Curve Number (CN) parameters — all ASSUMPTION - verify against field soil/LULC manuals
+  initial_abstraction_ratio: 0.20   # ASSUMPTION - verify: standard SCS Ia = 0.2 * S
+  storm_event_fraction: 0.15        # ASSUMPTION - verify: converts annual rainfall_mm to representative design storm depth
+  default_cn: 75.0                  # ASSUMPTION - verify: fallback CN if soil/LULC combo not found
+  cn_by_soil:                       # ASSUMPTION - verify: base CN by soil texture (higher clay = higher runoff CN)
+    clay: 84.0
+    loamy: 76.0
+    sandy: 65.0
+    gravelly: 60.0
+  cn_lulc_adjustment:               # ASSUMPTION - verify: additive adjustment by LULC class
+    cropland: 2.0
+    scrub: 0.0
+    fallow: 3.0
+    barren: 5.0
+    forest: -6.0
+    built_up: 10.0
+    water: 0.0
+  cn_bounds: [35.0, 98.0]           # Physical bounds for SCS CN
+
 optimization:
-  dam_height_m: 3.0 # ASSUMPTION - verify standard minor irrigation masonry check dam height
+  include_classes: ["both_high"]    # Agreement classes included in optimization ranking
+  min_sites_for_ranking: 15         # If fewer than 15 sites, warn and add ml_only_high + ahp_only_high
+  height_grid_m: [1.5, 2.0, 2.5, 3.0, 3.5, 4.0]  # ASSUMPTION - verify: candidate check dam crest heights (m)
+  use_runoff_cap: true              # Cap geometric storage by SCS-CN runoff_volume * capture_fraction
+  capture_fraction: 0.25            # ASSUMPTION - verify: max fraction of runoff volume captured by single check dam
+  min_slope_deg_for_geom: 0.5       # Floor on slope_deg to prevent division by zero in tan(slope)
+  storage_efficiency_factor: 0.60   # ASSUMPTION - verify: reservoir prism shape factor (0.60)
+  cost_slope_coeff: 0.05            # ASSUMPTION - verify: unitless slope earthwork multiplier
+  cost_road_coeff: 0.0005           # ASSUMPTION - verify: unitless road transport multiplier
   top_n_export: 15
-  # Geometric approximations for objectives:
-  # storage_m3 = 0.5 * valley_width_m * (dam_height_m^2 / tan(slope_rad)) * storage_efficiency_factor
-  storage_efficiency_factor: 0.60 # ASSUMPTION - verify
-  # cost_proxy = (valley_width_m * dam_height_m) * (1 + 0.05 * slope_deg) * (1 + 0.0005 * dist_to_road_m)
-  # submerged_ha = (0.5 * valley_width_m * (dam_height_m / tan(slope_rad)) * cropland_fraction_upstream) / 10000
+  top_k_sensitivity: 10             # Top-K overlap in rank-sensitivity table
   weight_presets:
     balanced:
       storage: 0.40
-      cost_proxy: 0.35 # minimization
-      submerged_ha: 0.25 # minimization
-    storage_priority:
+      cost_proxy: 0.35
+      submerged_ha: 0.25
+    water_first:
       storage: 0.70
       cost_proxy: 0.20
       submerged_ha: 0.10
-    low_impact:
+    low_cost:
       storage: 0.20
-      cost_proxy: 0.30
-      submerged_ha: 0.50
+      cost_proxy: 0.50
+      submerged_ha: 0.30
+  nsga2:                            # Step 7b optional validation configs
+    pop_sizes: [50, 100]
+    n_gens_list: [40, 80]
+    seed: 42

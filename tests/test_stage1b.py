@@ -448,6 +448,94 @@ def test_agreement_geojson_coords_in_bbox():
         assert lat_min <= lat <= lat_max, f"lat {lat} out of bbox [{lat_min}, {lat_max}]"
 
 
+# ── Step 7: Optimization ranking tests ────────────────────────────────────────
+
+def test_optimization_effective_storage_respects_runoff_cap():
+    """Verify effective_storage_m3 never exceeds runoff_cap_m3 when use_runoff_cap is True."""
+    from src.optimization import compute_variant_objectives
+    cfg = load_config()
+    cfg["optimization"]["use_runoff_cap"] = True
+
+    # Very flat, wide valley with huge height -> geometric storage >> runoff cap
+    site = {
+        "slope_deg": 0.6,
+        "valley_width_m": 120.0,
+        "stream_width_m": 20.0,
+        "dist_to_road_m": 200.0,
+        "cropland_fraction_upstream": 0.4,
+        "rainfall_mm": 500.0,
+        "catchment_area_km2": 1.0,
+        "soil_texture": "sandy",
+        "lulc_class": "forest",
+    }
+    res = compute_variant_objectives(site, height_m=4.0, config=cfg)
+    assert res["effective_storage_m3"] <= res["runoff_cap_m3"] + 1e-9
+    assert res["effective_storage_m3"] == pytest.approx(res["runoff_cap_m3"])
+
+
+def test_optimization_storage_grows_with_height_when_uncapped():
+    """Verify storage_m3 strictly increases with dam height h when cap is not binding."""
+    from src.optimization import compute_variant_objectives
+    cfg = load_config()
+    cfg["optimization"]["use_runoff_cap"] = False
+
+    site = {
+        "slope_deg": 5.0,
+        "valley_width_m": 60.0,
+        "stream_width_m": 10.0,
+        "dist_to_road_m": 300.0,
+        "cropland_fraction_upstream": 0.3,
+        "rainfall_mm": 900.0,
+        "catchment_area_km2": 5.0,
+        "soil_texture": "clay",
+        "lulc_class": "cropland",
+    }
+    storages = [compute_variant_objectives(site, h, config=cfg)["effective_storage_m3"] for h in [1.5, 2.5, 3.5]]
+    assert storages[0] < storages[1] < storages[2]
+
+
+def test_optimization_non_dominated_sorting_known_example():
+    """Verify NonDominatedSorting on a tiny hand-made example with a known Pareto front."""
+    from src.optimization import assign_pareto_fronts
+    # Maximize effective_storage_m3; minimize cost_proxy, submerged_ha
+    # Variant 0: high storage (1000), low cost (10), low sub (0.1) -> Front 1
+    # Variant 1: low storage (500),  low cost (5),  low sub (0.1) -> Front 1 (cheaper than 0)
+    # Variant 2: low storage (500),  high cost (20), high sub (0.5) -> Dominated by 0 and 1 -> Front 2
+    df = pd.DataFrame({
+        "effective_storage_m3": [1000.0, 500.0, 500.0],
+        "cost_proxy":           [10.0,    5.0,   20.0],
+        "submerged_ha":         [0.1,     0.1,   0.5],
+    })
+    fronts = assign_pareto_fronts(df)
+    assert list(fronts) == [1, 1, 2]
+
+
+def test_optimization_no_nan_and_geojson_bbox():
+    """Verify Step 7 ranked CSV has no NaNs and GeoJSON coordinates are in synthetic bbox."""
+    import json
+    ranked_csv = PROJECT_ROOT / "outputs" / "stage1b_ranked_sites.csv"
+    assert ranked_csv.exists(), "stage1b_ranked_sites.csv missing; run Step 7."
+    df = pd.read_csv(ranked_csv)
+    assert len(df) > 0
+    for col in ["effective_storage_m3", "cost_proxy", "submerged_ha", "score_balanced", "pareto_front"]:
+        assert col in df.columns
+        assert df[col].notna().all(), f"NaN found in {col}"
+
+    gj_path = PROJECT_ROOT / "docs" / "data" / "ranked_sites.geojson"
+    assert gj_path.exists(), "docs/data/ranked_sites.geojson missing; run Step 7."
+    gj = json.loads(gj_path.read_text(encoding="utf-8"))
+    assert gj["type"] == "FeatureCollection"
+    assert len(gj["features"]) == len(df)
+
+    lon_min, lat_min = 75.05, 15.10
+    lon_max, lat_max = 75.60, 15.65
+    for feat in gj["features"]:
+        lon, lat = feat["geometry"]["coordinates"][:2]
+        assert lon_min <= lon <= lon_max
+        assert lat_min <= lat <= lat_max
+
+
+
 
 
 

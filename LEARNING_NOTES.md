@@ -239,6 +239,12 @@ To keep the two scores **independent**. If we used the RF + ahp_score model's pr
 
 ---
 
+### What is the SCS Curve Number Runoff Cap in Optimization?
+
+A steep or wide valley might geometrically hold a huge volume behind a 4 m wall — *if* enough rain actually drains into it. The **SCS Curve Number (SCS-CN)** method estimates how much rainfall turns into surface runoff ($Q$ in mm) based on soil texture and land cover (higher CN = more impermeable / more runoff). Multiplying $Q$ by the catchment area gives the available runoff volume. Capping reservoir storage at `min(geometric_storage, runoff_volume * capture_fraction)` prevents the optimizer from recommending oversized dams on tiny dry catchments.
+
+---
+
 ## Stage 2 — Study Area & Data
 
 *(fill in after Stage 2)*
