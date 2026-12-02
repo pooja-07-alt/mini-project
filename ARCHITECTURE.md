@@ -114,8 +114,23 @@ src/features.py         ← samples rasters to build the feature table
 src/ml_model.py         ← AHP baseline, RF, XGBoost, spatial CV, SHAP
 src/agreement.py        ← AHP/ML agreement map (Step 6)
 src/optimization.py     ← multi-objective site & height ranking (Step 7)
-src/dashboard_export.py ← exports GeoJSON for Leaflet
+src/dashboard_export.py ← exports GeoJSON/JSON/plots for Leaflet (Step 8)
+src/run_pipeline.py     ← end-to-end Stage 1b orchestrator (Step 9)
 ```
+
+---
+
+## Step 1 Hard Constraints List (`config.yaml` — all `ASSUMPTION - verify`)
+
+| Rule | Config Key(s) | Threshold |
+|---|---|---|
+| Strahler stream order | `stream_order_min`, `stream_order_max` | `1 <= stream_order <= 3` |
+| Terrain slope | `slope_deg_min`, `slope_deg_max` | `1.0 <= slope_deg <= 15.0` deg |
+| Catchment area | `min_catchment_area_km2` | `>= 1.0 km2` |
+| Valley width | `max_valley_width_m` | `<= 120.0 m` |
+| Excluded LULC | `excluded_lulc_classes` | Not `built_up`, `water`, `forest` |
+| Settlement buffer | `min_dist_to_settlement_m` | `>= 150.0 m` |
+| Protected areas | `exclude_protected_areas` | `protected_area_flag == 0` |
 
 ---
 

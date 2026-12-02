@@ -391,6 +391,21 @@ Status: SYNTHETIC - pipeline test, not a real finding.
 
 ---
 
+### Step 9: Documentation, Reproducibility & Release ✅
+
+**Date completed:** 2026-12-02
+
+**What was done:**
+- Created `src/run_pipeline.py` (`python -m src.run_pipeline --config config.yaml`) running the full Stage 1b pipeline end-to-end (~58s).
+- Updated `requirements.txt` (`tabulate>=0.9`, `pytest>=7.4`) and verified zero hardcoded `C:\Users\...` paths across code, docs, and config.
+- Created `docs/LIMITATIONS.md`, `docs/REAL_DATA_CHECKLIST.md`, and `reports/REPORT_OUTLINE.md`.
+- Updated `README.md`, `ARCHITECTURE.md`, `DECISIONS.md` (closing summary D-09–D-22), `LEARNING_NOTES.md`, and `DATA_SOURCES.md`.
+- Verified clean-clone reproducibility in a temporary directory with a fresh venv, `pip install -r requirements.txt`, `pytest`, and `python -m src.run_pipeline --config config.yaml`.
+
+Status: SYNTHETIC - pipeline test, not a real finding.
+
+---
+
 ## Stage 2 — Study Area & Data Collection ⬜
 
 **Date completed:** —

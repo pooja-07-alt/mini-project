@@ -389,6 +389,16 @@ Use exact brute-force non-dominated sorting (`NonDominatedSorting`) for the curr
 
 ---
 
+### Stage 1b Closing Summary (D-09 through D-22)
+
+- **D-09–D-10:** Synthetic v2 schema (8 spatial blocks) and 7 hard constraint rules applied *before* ML/AHP.
+- **D-11–D-14:** Eigenvector AHP (`CR = 0.0097 < 0.10`, no labels), spatial block CV for RF/XGBoost, documented double-counting limitation (`dist_to_road_m`, `cropland_fraction_upstream`), and Method A (`ahp_score` as ML feature).
+- **D-15–D-17:** Unified top-`p%` comparison benchmark, `ahp_aligned` vs `ahp_misaligned` sensitivity scenarios, and prevalence calibration (`target_positive_rate = 0.30`).
+- **D-18–D-19:** Agreement map uses independent ML-only (`rf_ml_only` by convention, `< fold std` difference from XGB); road/cropland overlap kept and documented as a limitation.
+- **D-20–D-22:** SCS-CN runoff cap in `src/hydrology.py`, brute-force exact Pareto sorting vs NSGA-II validation, preset-sensitivity (`balanced` vs `low_cost` overlap = 1 using preset-best variants, 0 on `balanced` variants), extreme-height clustering limitation, and DEM-based volume requirement for real data.
+
+---
+
 ## Stage 2 Decisions
 
 *(fill in after completing Stage 2)*

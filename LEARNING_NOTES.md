@@ -245,6 +245,22 @@ A steep or wide valley might geometrically hold a huge volume behind a 4 m wall 
 
 ---
 
+### What are 95% Wilson Confidence Intervals & Spatial Correlation Caution?
+
+When we report precision (say 68 positives out of 104 sites = `0.6538`), a **95% Wilson score interval** (`[0.5584, 0.7383]`) gives a well-behaved confidence range even for small counts or proportions near 0 or 1. **Important caveat:** Wilson intervals assume every site is independent, whereas sites in the same spatial block share terrain/rainfall patterns, so the true uncertainty is wider.
+
+### Why Do We Run an Equal-Size Comparison for Precision?
+
+Comparing a 104-site `both_high` set against a 169-site top-30% single-score set mixes different selection sizes. Comparing all strategies at the **exact same `n`** (`61`, `104`, `140`) tests whether `both_high` truly beats single-score or rank-average selection in precision, or simply trades recall for a smaller set.
+
+### Pareto Front vs. Weighted Ranking & Why NSGA-II Adds Nothing Here
+
+- **Weighted ranking** collapses 3 objectives into 1 number using subjective weights; changing from `balanced` to `low_cost` changes almost the entire top-10 list.
+- **Pareto Front 1** keeps every non-dominated `(site, height)` variant where no other variant beats it on all 3 objectives simultaneously.
+- **Why NSGA-II adds nothing at this size:** With only 624 discrete `(site, height)` variants, brute-force `NonDominatedSorting` finds the *exact* 99-variant Front 1 in milliseconds, whereas NSGA-II (`pop 100 × 40 gen`) does ~4,000 evaluations just to approximate the same front. NSGA-II becomes essential only for continuous or combinatorial (multi-site portfolio) search spaces.
+
+---
+
 ## Stage 2 — Study Area & Data
 
 *(fill in after Stage 2)*

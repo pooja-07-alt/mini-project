@@ -145,3 +145,23 @@
 - **Downloaded:** —
 - **Stored at:** `data/raw/ndvi_s2_mean.tif` (NOT committed)
 - **Notes / Limitations:** Use cloud-masked annual median composite to avoid seasonal bias.
+
+---
+
+## Stage 1b Synthetic-to-Real Column Mapping (UNVERIFIED)
+
+Every column in `data/tables/synthetic_checkdam_candidates_v2.csv` is an arbitrary synthetic placeholder for a real-world dataset to be acquired in Stages 2–5:
+
+| Synthetic Column | Real-World Dataset Stand-In | Verification Status |
+|---|---|---|
+| `elevation_m`, `slope_deg` | SRTM 30 m DEM (`USGS/SRTMGL1_003`) | Unverified |
+| `stream_order`, `flow_accum`, `catchment_area_km2`, `twi` | Derived from SRTM 30 m DEM via `pysheds` | Unverified |
+| `valley_width_m`, `stream_width_m` | High-res DEM cross-sections / Sentinel-2 / Google Earth | Unverified |
+| `rainfall_mm` | CHIRPS v2.0 / IMD gridded rainfall | Unverified |
+| `lulc_class`, `cropland_fraction_upstream` | Bhuvan 56-class LULC / ESA WorldCover | Unverified |
+| `soil_texture` | ISRIC SoilGrids 250 m / NBSS&LUP | Unverified |
+| `lithology` | GSI Bhukosh 1:50,000 geology | Unverified |
+| `dist_to_road_m`, `dist_to_settlement_m` | OpenStreetMap roads & settlements | Unverified |
+| `protected_area_flag` | WDPA / Karnataka Forest Department boundaries | Unverified |
+| `label` | India-WRIS / KSNDMC / KMI existing check dams (`1`) + negative sample (`0`) | Unverified |
+
