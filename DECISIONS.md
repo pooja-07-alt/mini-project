@@ -371,6 +371,24 @@ Use exact brute-force non-dominated sorting (`NonDominatedSorting`) for the curr
 
 ---
 
+### D-22: Step 7c — Ranking Robustness, NSGA-II Evaluation Budget, Height Clustering, and Storage Assumptions
+
+1. **Ranking Robustness (Balanced vs. Preset Sensitivity):**
+   At site level, the top-10 overlap between `balanced` and `low_cost` is **0**, and between `balanced` and `water_first` is **6**. Because a single weighted ranking is sensitive to subjective preset weights, it is **not robust**. The recommended output is therefore the **Pareto Front 1** combined with **robust sites** (`pareto_front == 1` and in the top 10 for at least 2 of the 3 presets, saved to `outputs/stage1b_robust_sites.csv`).
+
+2. **NSGA-II Population Cap & Evaluation Count:**
+   In Step 7b, NSGA-II recovery at `pop_size = 50` was capped at `<= 50/99` (`47/99` and `46/99`) simply because the exact Pareto front has 99 variants and the population can hold at most 50 individuals — this is a population-size cap, not an algorithm failure. Also note that `pop 100 × 40 generations` performs ~4,000 objective evaluations compared to only 624 variants for exact brute-force sorting.
+
+3. **Height Clustering at Grid Extremes (`best_height_m` Limitation):**
+   In `outputs/stage1b_best_height_histogram.png`, selected `best_height_m` values cluster at the grid extremes (`1.5 m` and `4.0 m`) because all three objectives are monotonic in dam height `h` (`effective_storage_m3` increases with `h` up to the runoff cap, while `cost_proxy` and `submerged_ha` both increase with `h`). Documented as a limitation of the simplified geometric model.
+
+4. **Arbitrary Storage Assumptions (Real-Data Requirement):**
+   Synthetic storage values are driven by arbitrary assumed parameters (`storage_efficiency_factor = 0.60`, `storm_event_fraction = 0.15`, `capture_fraction = 0.25`). Real-data stages must replace this simplified wedge formula with a **DEM-based reservoir volume** calculation (stage–storage curve from the 30 m DEM).
+
+**Status:** SYNTHETIC - pipeline test, not a real finding.
+
+---
+
 ## Stage 2 Decisions
 
 *(fill in after completing Stage 2)*

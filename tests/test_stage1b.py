@@ -535,6 +535,29 @@ def test_optimization_no_nan_and_geojson_bbox():
         assert lat_min <= lat <= lat_max
 
 
+def test_optimization_weighted_score_reproduces_presets():
+    """Verify weighted_score = sum(w_i * obj_i_good) reproduces the preset scores for every site."""
+    ranked_csv = PROJECT_ROOT / "outputs" / "stage1b_ranked_sites.csv"
+    assert ranked_csv.exists(), "stage1b_ranked_sites.csv missing; run Step 7."
+    df = pd.read_csv(ranked_csv)
+    cfg = load_config()
+    presets = cfg["optimization"]["weight_presets"]
+
+    for col in ["obj_storage_good", "obj_cost_good", "obj_submerged_good", "n_presets_top10", "robust"]:
+        assert col in df.columns, f"Missing Step 7c column: {col}"
+
+    for preset_name, w in presets.items():
+        recomputed = (
+            float(w["storage"]) * df["obj_storage_good"].values
+            + float(w["cost_proxy"]) * df["obj_cost_good"].values
+            + float(w["submerged_ha"]) * df["obj_submerged_good"].values
+        )
+        assert np.allclose(recomputed, df[f"score_{preset_name}"].values, atol=1e-3), (
+            f"Recomputed weighted score does not match score_{preset_name}"
+        )
+
+
+
 
 
 

@@ -170,12 +170,17 @@ def add_weighted_scores(df_variants: pd.DataFrame, config: dict) -> pd.DataFrame
     """
     Min-max normalize objectives across all variants and compute weighted scores
     for each preset in config.optimization.weight_presets.
+    Stores obj_storage_good, obj_cost_good, obj_submerged_good in [0, 1] where 1 is always best.
     Higher weighted score = better.
     """
     df_out = df_variants.copy()
     norm_storage = _minmax_norm(df_out["effective_storage_m3"].values)
     norm_cost_benefit = 1.0 - _minmax_norm(df_out["cost_proxy"].values)
     norm_sub_benefit = 1.0 - _minmax_norm(df_out["submerged_ha"].values)
+
+    df_out["obj_storage_good"] = np.round(norm_storage, 6)
+    df_out["obj_cost_good"] = np.round(norm_cost_benefit, 6)
+    df_out["obj_submerged_good"] = np.round(norm_sub_benefit, 6)
 
     presets = config["optimization"]["weight_presets"]
     for preset_name, w in presets.items():
@@ -208,10 +213,15 @@ def build_ranked_geojson(df_sites: pd.DataFrame) -> dict:
                 "effective_storage_m3": round(float(row["effective_storage_m3"]), 2),
                 "cost_proxy": round(float(row["cost_proxy"]), 2),
                 "submerged_ha": round(float(row["submerged_ha"]), 4),
+                "obj_storage_good": float(row["obj_storage_good"]),
+                "obj_cost_good": float(row["obj_cost_good"]),
+                "obj_submerged_good": float(row["obj_submerged_good"]),
                 "score_balanced": float(row["score_balanced"]),
                 "score_water_first": float(row["score_water_first"]),
                 "score_low_cost": float(row["score_low_cost"]),
                 "pareto_front": int(row["pareto_front"]),
+                "n_presets_top10": int(row["n_presets_top10"]),
+                "robust": bool(row["robust"]),
             },
         })
     return {
@@ -360,23 +370,45 @@ def run_optimization_ranking(config: Optional[dict] = None) -> tuple[pd.DataFram
         ascending=[True, False],
     ).reset_index(drop=True)
 
+    # Compute n_presets_top10 and robust flag at site level (Step 7c)
+    k = int(opt_cfg.get("top_k_sensitivity", 10))
+    top10_balanced = set(df_sites.sort_values("score_balanced", ascending=False).head(k)["site_id"])
+    top10_water = set(df_sites.sort_values("score_water_first", ascending=False).head(k)["site_id"])
+    top10_cost = set(df_sites.sort_values("score_low_cost", ascending=False).head(k)["site_id"])
+
+    df_sites["n_presets_top10"] = df_sites["site_id"].apply(
+        lambda sid: int(sid in top10_balanced) + int(sid in top10_water) + int(sid in top10_cost)
+    )
+    df_sites["robust"] = (df_sites["pareto_front"] == 1) & (df_sites["n_presets_top10"] >= 2)
+
     # Order columns cleanly
     site_cols = [
         "site_id", "lat", "lon", "ahp_score", "ml_prob", "agreement_class",
         "best_height_m", "effective_storage_m3", "cost_proxy", "submerged_ha",
+        "obj_storage_good", "obj_cost_good", "obj_submerged_good",
         "score_balanced", "score_water_first", "score_low_cost", "pareto_front",
+        "n_presets_top10", "robust",
         "expanded_from_disagreement", "storage_m3", "runoff_cap_m3",
     ]
     df_sites = df_sites[site_cols]
 
     n_front1_sites = int((df_sites["pareto_front"] == 1).sum())
+    n_robust_sites = int(df_sites["robust"].sum())
     print(f"Pareto Front-1 sites (site-level): {n_front1_sites} / {len(df_sites)}")
+    print(f"Robust sites (Front-1 & >=2 presets top-10): {n_robust_sites}")
 
-    # 5. Save stage1b_ranked_sites.csv
+    # 5. Save stage1b_ranked_sites.csv & stage1b_robust_sites.csv
     ranked_csv = project_root / config["paths"].get("ranked_sites_csv", "outputs/stage1b_ranked_sites.csv")
     ranked_csv.parent.mkdir(parents=True, exist_ok=True)
     df_sites.to_csv(ranked_csv, index=False)
     print(f"✅ Ranked sites saved to: {ranked_csv.name}")
+
+    robust_csv = project_root / "outputs" / "stage1b_robust_sites.csv"
+    df_robust = df_sites[df_sites["robust"]].sort_values(
+        by=["n_presets_top10", "score_balanced"], ascending=[False, False]
+    )
+    df_robust.to_csv(robust_csv, index=False)
+    print(f"✅ Robust sites saved to: {robust_csv.name} (n={len(df_robust)})")
 
     # 6. Top-15 table
     top_n = int(opt_cfg.get("top_n_export", 15))
@@ -421,9 +453,28 @@ def run_optimization_ranking(config: Optional[dict] = None) -> tuple[pd.DataFram
     )
     print(f"✅ Rank-sensitivity table saved to: {sens_csv.name}")
 
-    # 8. Trade-off plot
+    # 8. Trade-off plot & best_height_m histogram (Step 7c)
     plot_path = project_root / config["paths"].get("tradeoff_plot_png", "outputs/stage1b_optimization_tradeoffs.png")
     plot_tradeoffs(df_sites, plot_path)
+
+    hist_path = project_root / "outputs" / "stage1b_best_height_histogram.png"
+    counts = df_sites["best_height_m"].value_counts().sort_index()
+    fig, ax = plt.subplots(figsize=(7.5, 4.5))
+    ax.bar([str(h) for h in counts.index], counts.values, color="#2d6ef0", edgecolor="#e6edf3")
+    for idx, val in enumerate(counts.values):
+        ax.text(idx, val + 0.8, str(val), ha="center", va="bottom", fontsize=9)
+    ax.set_title(
+        "Distribution of Selected Dam Heights (best_height_m)\n"
+        "[SYNTHETIC - pipeline test, not a real finding]",
+        fontsize=11,
+    )
+    ax.set_xlabel("Best Dam Height (m)", fontsize=10)
+    ax.set_ylabel("Number of Sites", fontsize=10)
+    ax.grid(axis="y", linestyle="--", alpha=0.4)
+    plt.tight_layout()
+    plt.savefig(hist_path, dpi=150, bbox_inches="tight")
+    plt.close()
+    print(f"✅ Best-height histogram saved to: {hist_path.name}")
 
     # 9. GeoJSON
     gj_path = project_root / config["paths"].get("ranked_docs_geojson", "docs/data/ranked_sites.geojson")

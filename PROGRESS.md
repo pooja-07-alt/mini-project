@@ -349,6 +349,20 @@ Status: SYNTHETIC - pipeline test, not a real finding.
 
 ---
 
+### Step 7c: Equal-Size Comparison & Robust Ranking ✅
+
+**Date completed:** 2026-12-02
+
+**What was done:**
+- Added `outputs/stage1b_equal_size_comparison.csv` & `.md` comparing equal-size `n in {61, 104, 140}` selections across AHP alone, ML alone, average percentile rank, and `both_high` with 95% Wilson CIs and spatial-correlation caution.
+- Added `n_presets_top10` and `robust` (`pareto_front == 1` and `n_presets_top10 >= 2`) to `outputs/stage1b_ranked_sites.csv`, and exported `outputs/stage1b_robust_sites.csv`.
+- Added normalized `[0, 1]` objective columns (`obj_storage_good`, `obj_cost_good`, `obj_submerged_good`) to `outputs/stage1b_ranked_sites.csv` and `docs/data/ranked_sites.geojson`, plus unit test verifying exact linear preset reproduction.
+- Generated `outputs/stage1b_best_height_histogram.png` and documented D-22 in `DECISIONS.md` (preset overlap, NSGA-II pop=50 cap & eval count, extreme-height clustering limitation, and DEM-based reservoir volume requirement for real data).
+
+Status: SYNTHETIC - pipeline test, not a real finding.
+
+---
+
 ## Stage 2 — Study Area & Data Collection ⬜
 
 **Date completed:** —

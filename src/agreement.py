@@ -209,6 +209,68 @@ def build_sensitivity_table(
     return pd.DataFrame(rows)
 
 
+def build_equal_size_comparison_table(
+    df_base: pd.DataFrame,
+    top_percentiles: list,
+    label_col: str = "label",
+    wilson_z: float = 1.96,
+) -> pd.DataFrame:
+    """
+    Compare strategies at EQUAL selection size n (matched to the size of both_high
+    at each top_percentile X in top_percentiles):
+      1. Top-n by AHP alone
+      2. Top-n by ML alone
+      3. Top-n by average of AHP and ML percentile ranks
+      4. both_high at the matching top-percentile setting (actual size n)
+
+    Returns a tidy DataFrame with columns:
+      target_n, top_percentile, strategy, n_sites, positives, precision,
+      ci_95_low, ci_95_high, recall, lift.
+    """
+    total_positives = int(df_base[label_col].sum())
+    overall_rate = float(df_base[label_col].mean())
+
+    df_work = df_base.copy()
+    # Percentile ranks in [0, 1] for equal-weight rank averaging
+    df_work["ahp_pct_rank"] = df_work["ahp_score"].rank(pct=True, method="average")
+    df_work["ml_pct_rank"] = df_work["ml_score"].rank(pct=True, method="average")
+    df_work["avg_pct_rank"] = 0.5 * (df_work["ahp_pct_rank"] + df_work["ml_pct_rank"])
+
+    rows = []
+    for x in top_percentiles:
+        df_x = assign_agreement_classes(df_work, x)
+        bh_sub = df_x[df_x["agreement_class"] == "both_high"]
+        n_target = len(bh_sub)
+
+        strategies = [
+            ("Top-n by AHP alone", df_work.sort_values("ahp_score", ascending=False).head(n_target)),
+            ("Top-n by ML alone", df_work.sort_values("ml_score", ascending=False).head(n_target)),
+            ("Top-n by avg percentile rank (AHP + ML)", df_work.sort_values("avg_pct_rank", ascending=False).head(n_target)),
+            (f"Agreement (both_high at top-{int(round(x * 100))}%)", bh_sub),
+        ]
+        for strat_name, sub in strategies:
+            n_sites = len(sub)
+            pos_cap = int(sub[label_col].sum()) if n_sites > 0 else 0
+            prec = pos_cap / n_sites if n_sites > 0 else 0.0
+            ci_lo, ci_hi = wilson_ci(pos_cap, n_sites, z=wilson_z)
+            rec = pos_cap / total_positives if total_positives > 0 else 0.0
+            lift = prec / overall_rate if overall_rate > 0 else 0.0
+            rows.append({
+                "target_n": n_target,
+                "top_percentile": x,
+                "strategy": strat_name,
+                "n_sites": n_sites,
+                "positives": pos_cap,
+                "precision": round(prec, 4),
+                "ci_95_low": round(ci_lo, 4),
+                "ci_95_high": round(ci_hi, 4),
+                "recall": round(rec, 4),
+                "lift": round(lift, 3),
+            })
+
+    return pd.DataFrame(rows)
+
+
 def build_single_vs_agreement_table(
     df_base: pd.DataFrame,
     top_percentiles: list,
@@ -248,6 +310,68 @@ def build_single_vs_agreement_table(
                 "recall": round(rec, 4),
                 "lift": round(lift, 3),
             })
+    return pd.DataFrame(rows)
+
+
+def build_equal_size_comparison_table(
+    df_base: pd.DataFrame,
+    top_percentiles: list,
+    label_col: str = "label",
+    wilson_z: float = 1.96,
+) -> pd.DataFrame:
+    """
+    Compare strategies at EQUAL selection size n (matched to the size of both_high
+    at each top_percentile X in top_percentiles):
+      1. Top-n by AHP alone
+      2. Top-n by ML alone
+      3. Top-n by average of AHP and ML percentile ranks
+      4. both_high at the matching top-percentile setting (actual size n)
+
+    Returns a tidy DataFrame with columns:
+      target_n, top_percentile, strategy, n_sites, positives, precision,
+      ci_95_low, ci_95_high, recall, lift.
+    """
+    total_positives = int(df_base[label_col].sum())
+    overall_rate = float(df_base[label_col].mean())
+
+    df_work = df_base.copy()
+    # Percentile ranks in [0, 1] for equal-weight rank averaging
+    df_work["ahp_pct_rank"] = df_work["ahp_score"].rank(pct=True, method="average")
+    df_work["ml_pct_rank"] = df_work["ml_score"].rank(pct=True, method="average")
+    df_work["avg_pct_rank"] = 0.5 * (df_work["ahp_pct_rank"] + df_work["ml_pct_rank"])
+
+    rows = []
+    for x in top_percentiles:
+        df_x = assign_agreement_classes(df_work, x)
+        bh_sub = df_x[df_x["agreement_class"] == "both_high"]
+        n_target = len(bh_sub)
+
+        strategies = [
+            ("Top-n by AHP alone", df_work.sort_values("ahp_score", ascending=False).head(n_target)),
+            ("Top-n by ML alone", df_work.sort_values("ml_score", ascending=False).head(n_target)),
+            ("Top-n by avg percentile rank (AHP + ML)", df_work.sort_values("avg_pct_rank", ascending=False).head(n_target)),
+            (f"Agreement (both_high at top-{int(round(x * 100))}%)", bh_sub),
+        ]
+        for strat_name, sub in strategies:
+            n_sites = len(sub)
+            pos_cap = int(sub[label_col].sum()) if n_sites > 0 else 0
+            prec = pos_cap / n_sites if n_sites > 0 else 0.0
+            ci_lo, ci_hi = wilson_ci(pos_cap, n_sites, z=wilson_z)
+            rec = pos_cap / total_positives if total_positives > 0 else 0.0
+            lift = prec / overall_rate if overall_rate > 0 else 0.0
+            rows.append({
+                "target_n": n_target,
+                "top_percentile": x,
+                "strategy": strat_name,
+                "n_sites": n_sites,
+                "positives": pos_cap,
+                "precision": round(prec, 4),
+                "ci_95_low": round(ci_lo, 4),
+                "ci_95_high": round(ci_hi, 4),
+                "recall": round(rec, 4),
+                "lift": round(lift, 3),
+            })
+
     return pd.DataFrame(rows)
 
 
@@ -443,6 +567,57 @@ def run_agreement_map(config: Optional[dict] = None) -> pd.DataFrame:
     ]
     sva_md_path.write_text("\n".join(sva_lines) + "\n", encoding="utf-8")
     print(f"✅ Single vs Agreement table saved to: {sva_csv.name} & {sva_md_path.name}")
+
+    # ── 6b. Equal-size comparison table (n matched to both_high at 20/30/40%) ─
+    eq_df = build_equal_size_comparison_table(df_base, top_percentiles=sens_pcts, wilson_z=wilson_z)
+    eq_csv = project_root / "outputs" / "stage1b_equal_size_comparison.csv"
+    eq_df.to_csv(eq_csv, index=False)
+    eq_md_path = project_root / "outputs" / "stage1b_equal_size_comparison.md"
+
+    eq_disp = eq_df.copy()
+    eq_disp["95% Wilson CI"] = eq_disp.apply(
+        lambda r: f"[{r['ci_95_low']:.4f}, {r['ci_95_high']:.4f}]", axis=1
+    )
+    eq_disp = eq_disp[["target_n", "top_percentile", "strategy", "n_sites", "positives", "precision", "95% Wilson CI", "recall", "lift"]]
+
+    # Check CI overlap per target_n for careful interpretation
+    interp_bullets = []
+    for n_val in eq_df["target_n"].unique():
+        sub_n = eq_df[eq_df["target_n"] == n_val]
+        bh_row = sub_n[sub_n["strategy"].str.startswith("Agreement")].iloc[0]
+        others = sub_n[~sub_n["strategy"].str.startswith("Agreement")]
+        non_overlapping = []
+        for _, orow in others.iterrows():
+            # Two intervals do not overlap if one's low > other's high
+            if bh_row["ci_95_low"] > orow["ci_95_high"] or orow["ci_95_low"] > bh_row["ci_95_high"]:
+                non_overlapping.append(orow["strategy"])
+        if non_overlapping:
+            interp_bullets.append(
+                f"- **n = {int(n_val)}:** `both_high` ({bh_row['precision']:.3f} [{bh_row['ci_95_low']:.3f}, {bh_row['ci_95_high']:.3f}]) "
+                f"does not overlap CI with: {', '.join(non_overlapping)}."
+            )
+        else:
+            best_other = others.sort_values("precision", ascending=False).iloc[0]
+            interp_bullets.append(
+                f"- **n = {int(n_val)}:** `both_high` ({bh_row['precision']:.3f} [{bh_row['ci_95_low']:.3f}, {bh_row['ci_95_high']:.3f}]) "
+                f"overlaps in 95% Wilson CI with all three equal-size baselines (highest baseline: {best_other['strategy']} at {best_other['precision']:.3f} [{best_other['ci_95_low']:.3f}, {best_other['ci_95_high']:.3f}])."
+            )
+
+    eq_lines = [
+        "# Equal-Size Comparison: Top-n Single/Rank-Average vs. Agreement (`both_high`)",
+        "",
+        "> **Notice:** SYNTHETIC - pipeline test, not a real finding.",
+        "> **Uncertainty caution:** 95% Wilson confidence intervals ignore spatial correlation between sites in the same block, so true uncertainty is larger.",
+        "",
+        eq_disp.to_markdown(index=False),
+        "",
+        "## Careful Interpretation",
+        *interp_bullets,
+        "- Because the 95% Wilson intervals for `both_high` overlap with the equal-size single-score and percentile-average baselines at every tested `n` (and true spatial-block uncertainty is even wider), **this equal-size comparison does NOT establish that `both_high` outperforms single-score or rank-average selection at the same sample size**.",
+        "- The practical role of `both_high` is therefore **interpretability and multi-evidence consensus** (requiring both domain rules and empirical ML to agree), rather than a proven precision advantage over top-n ranking.",
+    ]
+    eq_md_path.write_text("\n".join(eq_lines) + "\n", encoding="utf-8")
+    print(f"✅ Equal-size comparison saved to: {eq_csv.name} & {eq_md_path.name}")
 
     # ── 7. Agreement summary markdown ───────────────────────────────────────
     summary_md_path = project_root / "outputs" / "stage1b_agreement_summary.md"
