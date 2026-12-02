@@ -119,6 +119,29 @@ Open `docs/index.html` in a browser, or visit the GitHub Pages URL (see below).
 
 ---
 
+## Interactive Dashboard (Local & GitHub Pages)
+
+The static Leaflet dashboard lives in `docs/` and reads pre-computed GeoJSON and JSON files from `docs/data/` (exported by `src/dashboard_export.py`).
+
+### Run Locally
+```bash
+# 1. Refresh dashboard data from outputs/ (optional if already exported)
+python -m src.dashboard_export
+
+# 2. Serve docs/ locally (do not open index.html via file:// because fetch() requires HTTP)
+python -m http.server 8000 --directory docs
+```
+Then open `http://localhost:8000` in your browser.
+
+### Enable GitHub Pages
+1. Push your branch/changes to GitHub.
+2. Open your repository on GitHub -> **Settings** -> **Pages**.
+3. Under **Build and deployment -> Source**, select **Deploy from a branch**.
+4. Select your branch and set the folder to **`/docs`**, then click **Save**.
+5. When real data replaces synthetic data in later stages, set `{"synthetic_banner": false}` in `docs/config.json`.
+
+---
+
 ## Future Work
 
 - Extend the pipeline to **farm ponds** and **percolation tanks** (different models, different labels).

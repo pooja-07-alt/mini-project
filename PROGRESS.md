@@ -363,6 +363,20 @@ Status: SYNTHETIC - pipeline test, not a real finding.
 
 ---
 
+### Step 8: Interactive Leaflet Dashboard ✅
+
+**Date completed:** 2026-12-02
+
+**What was done:**
+- Updated `src/dashboard_export.py` to export `docs/data/agreement_sites.geojson`, `docs/data/ranked_sites.geojson`, `docs/data/summary.json` (copied directly from `outputs/*.csv`), and copy diagnostic plots to `docs/img/`.
+- Built responsive dark-mode Leaflet 1.9.4 dashboard (`docs/index.html`, `docs/styles.css`, `docs/app.js`, `docs/config.json`) with colour-blind-safe agreement palette, Pareto Front-1 rings, robust site outlines, class/score/Pareto/robust filters, live priority sliders & presets, site details with `obj_*_good` bars, Results & Validation tab, CSV download, persistent synthetic banner, and mobile bottom-sheet support.
+- Added `tests/test_dashboard_data.py` validating GeoJSON schema, finite values, `[lon, lat]` bounding box, and `summary.json` parity with source CSVs.
+- Documented local server & GitHub Pages setup in `README.md`.
+
+Status: SYNTHETIC - pipeline test, not a real finding.
+
+---
+
 ## Stage 2 — Study Area & Data Collection ⬜
 
 **Date completed:** —
