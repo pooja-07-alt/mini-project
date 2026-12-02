@@ -358,7 +358,25 @@ def run_optimization_ranking(config: Optional[dict] = None) -> tuple[pd.DataFram
     print(f"Total (site, height) variants: {len(df_variants)}")
     print(f"Pareto Front-1 variants: {int((df_variants['pareto_front'] == 1).sum())}")
 
-    # 4. Keep best variant per site: lowest pareto_front, ties broken by highest score_balanced
+    # 3b. Per-preset site-level rankings using EACH preset's own best variant per site (Step 8b)
+    k = int(opt_cfg.get("top_k_sensitivity", 10))
+    preset_rankings = {}
+    preset_top10 = {}
+    for pname in ["balanced", "water_first", "low_cost"]:
+        pcol = f"score_{pname}"
+        df_p = (
+            df_variants.sort_values(
+                by=[pcol, "effective_storage_m3", "site_id"],
+                ascending=[False, False, True],
+            )
+            .drop_duplicates(subset=["site_id"], keep="first")
+            .sort_values(by=[pcol, "effective_storage_m3", "site_id"], ascending=[False, False, True])
+            .reset_index(drop=True)
+        )
+        preset_rankings[pname] = df_p
+        preset_top10[pname] = set(df_p.head(k)["site_id"])
+
+    # 4. Keep best variant per site for Pareto summary: lowest pareto_front, ties broken by score_balanced
     df_sorted = df_variants.sort_values(
         by=["pareto_front", "score_balanced", "effective_storage_m3"],
         ascending=[True, False, False],
@@ -370,16 +388,18 @@ def run_optimization_ranking(config: Optional[dict] = None) -> tuple[pd.DataFram
         ascending=[True, False],
     ).reset_index(drop=True)
 
-    # Compute n_presets_top10 and robust flag at site level (Step 7c)
-    k = int(opt_cfg.get("top_k_sensitivity", 10))
-    top10_balanced = set(df_sites.sort_values("score_balanced", ascending=False).head(k)["site_id"])
-    top10_water = set(df_sites.sort_values("score_water_first", ascending=False).head(k)["site_id"])
-    top10_cost = set(df_sites.sort_values("score_low_cost", ascending=False).head(k)["site_id"])
-
+    # Compute n_presets_top10 and robust flag using each preset's own best variant per site
     df_sites["n_presets_top10"] = df_sites["site_id"].apply(
-        lambda sid: int(sid in top10_balanced) + int(sid in top10_water) + int(sid in top10_cost)
+        lambda sid: sum(int(sid in preset_top10[p]) for p in ["balanced", "water_first", "low_cost"])
     )
     df_sites["robust"] = (df_sites["pareto_front"] == 1) & (df_sites["n_presets_top10"] >= 2)
+
+    # Attach site-level robust flag to all variants and save stage1b_variants.csv
+    robust_map = dict(zip(df_sites["site_id"], df_sites["robust"]))
+    df_variants["robust"] = df_variants["site_id"].map(robust_map).fillna(False).astype(bool)
+    variants_csv = project_root / "outputs" / "stage1b_variants.csv"
+    df_variants.to_csv(variants_csv, index=False)
+    print(f"✅ All variants saved to: {variants_csv.name} (n={len(df_variants)})")
 
     # Order columns cleanly
     site_cols = [
@@ -427,12 +447,11 @@ def run_optimization_ranking(config: Optional[dict] = None) -> tuple[pd.DataFram
     )
     print(f"✅ Top-{top_n} table saved to: {top15_csv.name} & {top15_md.name}")
 
-    # 7. Rank-sensitivity table: overlap of top-K under 3 presets and with Pareto Front 1
-    k = int(opt_cfg.get("top_k_sensitivity", 10))
+    # 7. Rank-sensitivity table: overlap of top-K under 3 presets (each using its own best variant) and Pareto Front 1
     top_sets = {
-        "balanced": set(df_sites.sort_values("score_balanced", ascending=False).head(k)["site_id"]),
-        "water_first": set(df_sites.sort_values("score_water_first", ascending=False).head(k)["site_id"]),
-        "low_cost": set(df_sites.sort_values("score_low_cost", ascending=False).head(k)["site_id"]),
+        "balanced": preset_top10["balanced"],
+        "water_first": preset_top10["water_first"],
+        "low_cost": preset_top10["low_cost"],
         "pareto_front_1": set(df_sites[df_sites["pareto_front"] == 1]["site_id"]),
     }
     sens_rows = []

@@ -377,6 +377,20 @@ Status: SYNTHETIC - pipeline test, not a real finding.
 
 ---
 
+### Step 8b: Variant-Level Dashboard Ranking ✅
+
+**Date completed:** 2026-12-02
+
+**What was done:**
+- Updated `src/optimization.py` so each preset (`balanced`, `water_first`, `low_cost`) ranks sites using **its own best `(site, height)` variant**, rather than evaluating all presets on `balanced`'s pre-selected variant.
+- Exported `outputs/stage1b_variants.csv` (624 variants) and `docs/data/variants.json`.
+- Updated `docs/app.js` and `docs/index.html` so priority sliders dynamically select each site's highest-scoring variant, display the chosen dam height, and draw Pareto Front-1 rings only when the chosen variant is on Front 1.
+- Added Step 8b tests in `tests/test_stage1b.py` and `tests/test_dashboard_data.py` verifying preset score reproduction and exact Python-vs-browser top-15 parity for all three presets.
+
+Status: SYNTHETIC - pipeline test, not a real finding.
+
+---
+
 ## Stage 2 — Study Area & Data Collection ⬜
 
 **Date completed:** —

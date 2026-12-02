@@ -557,6 +557,67 @@ def test_optimization_weighted_score_reproduces_presets():
         )
 
 
+def test_optimization_preset_best_variant_and_browser_parity():
+    """
+    Step 8b tests:
+      (a) weighted_score == sum(w_i * obj_i_good) for each preset's own best variant per site.
+      (b) Python re-implementation of app.js variant-level ranking on docs/data/variants.json
+          produces the exact same top-15 (site_id, height_m) as stage1b_variants.csv for all 3 presets.
+    """
+    import json
+    variants_csv = PROJECT_ROOT / "outputs" / "stage1b_variants.csv"
+    variants_json = PROJECT_ROOT / "docs" / "data" / "variants.json"
+    assert variants_csv.exists(), "stage1b_variants.csv missing; run Step 8b optimization."
+    assert variants_json.exists(), "docs/data/variants.json missing; run dashboard_export."
+
+    df_var = pd.read_csv(variants_csv)
+    js_var = json.loads(variants_json.read_text(encoding="utf-8"))
+    cfg = load_config()
+    presets = cfg["optimization"]["weight_presets"]
+
+    for preset_name, w in presets.items():
+        ws, wc, wu = float(w["storage"]), float(w["cost_proxy"]), float(w["submerged_ha"])
+        col = f"score_{preset_name}"
+
+        # (a) Best variant per site for this preset
+        df_best = (
+            df_var.sort_values(
+                by=[col, "effective_storage_m3", "site_id"],
+                ascending=[False, False, True],
+            )
+            .drop_duplicates(subset=["site_id"], keep="first")
+            .sort_values(by=[col, "effective_storage_m3", "site_id"], ascending=[False, False, True])
+        )
+        recomputed = (
+            ws * df_best["obj_storage_good"].values
+            + wc * df_best["obj_cost_good"].values
+            + wu * df_best["obj_submerged_good"].values
+        )
+        assert np.allclose(recomputed, df_best[col].values, atol=1e-3)
+        expected_top15 = [(int(r["site_id"]), float(r["height_m"])) for _, r in df_best.head(15).iterrows()]
+
+        # (b) Browser logic re-implementation on variants.json
+        best_by_site = {}
+        for v in js_var:
+            sc = ws * v["obj_storage_good"] + wc * v["obj_cost_good"] + wu * v["obj_submerged_good"]
+            sid = v["site_id"]
+            prev = best_by_site.get(sid)
+            if (
+                prev is None
+                or sc > prev[0]
+                or (abs(sc - prev[0]) <= 1e-12 and v["effective_storage_m3"] > prev[1]["effective_storage_m3"])
+            ):
+                best_by_site[sid] = (sc, v)
+
+        ranked_js = sorted(
+            best_by_site.values(),
+            key=lambda item: (-item[0], -item[1]["effective_storage_m3"], item[1]["site_id"]),
+        )
+        actual_top15 = [(int(v["site_id"]), float(v["height_m"])) for _, v in ranked_js[:15]]
+        assert actual_top15 == expected_top15, f"Browser parity mismatch for preset {preset_name}"
+
+
+
 
 
 

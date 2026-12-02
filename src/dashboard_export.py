@@ -86,6 +86,19 @@ def export_dashboard_data(config: Optional[dict] = None) -> dict:
     ranked_gj_path = docs_data / "ranked_sites.geojson"
     ranked_gj_path.write_text(json.dumps(ranked_gj, indent=2), encoding="utf-8")
 
+    # 1b. Variants JSON for live height-dependent dashboard re-ranking (Step 8b)
+    variants_csv_path = root / "outputs" / "stage1b_variants.csv"
+    df_variants = pd.read_csv(variants_csv_path)
+    variant_cols = [
+        "site_id", "lat", "lon", "height_m", "effective_storage_m3",
+        "cost_proxy", "submerged_ha", "obj_storage_good", "obj_cost_good",
+        "obj_submerged_good", "pareto_front", "agreement_class",
+        "ahp_score", "ml_prob", "robust",
+    ]
+    variants_records = _df_to_records(df_variants[variant_cols])
+    variants_json_path = docs_data / "variants.json"
+    variants_json_path.write_text(json.dumps(variants_records), encoding="utf-8")
+
     # 2. Summary JSON copied strictly from outputs/*.csv
     df_comp = pd.read_csv(root / config["paths"]["comparison_table_csv"])
     df_sva = pd.read_csv(root / "outputs" / "stage1b_single_vs_agreement.csv")
@@ -125,6 +138,7 @@ def export_dashboard_data(config: Optional[dict] = None) -> dict:
 
     print(f"✅ Exported {len(df_agree)} agreement sites -> {agree_gj_path.relative_to(root)}")
     print(f"✅ Exported {len(df_ranked)} ranked sites -> {ranked_gj_path.relative_to(root)}")
+    print(f"✅ Exported {len(variants_records)} variants -> {variants_json_path.relative_to(root)}")
     print(f"✅ Exported summary -> {summary_path.relative_to(root)}")
     print(f"✅ Copied plots -> docs/img/")
     return summary

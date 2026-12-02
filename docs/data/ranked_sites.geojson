@@ -200,8 +200,8 @@
         "score_water_first": 0.49,
         "score_low_cost": 0.693,
         "pareto_front": 1,
-        "n_presets_top10": 1,
-        "robust": false
+        "n_presets_top10": 2,
+        "robust": true
       }
     },
     {
@@ -229,7 +229,7 @@
         "score_water_first": 0.4622,
         "score_low_cost": 0.694,
         "pareto_front": 1,
-        "n_presets_top10": 0,
+        "n_presets_top10": 1,
         "robust": false
       }
     },
@@ -258,7 +258,7 @@
         "score_water_first": 0.4441,
         "score_low_cost": 0.6878,
         "pareto_front": 1,
-        "n_presets_top10": 0,
+        "n_presets_top10": 1,
         "robust": false
       }
     },
@@ -490,7 +490,7 @@
         "score_water_first": 0.4144,
         "score_low_cost": 0.6945,
         "pareto_front": 1,
-        "n_presets_top10": 0,
+        "n_presets_top10": 1,
         "robust": false
       }
     },
@@ -519,7 +519,7 @@
         "score_water_first": 0.3047,
         "score_low_cost": 0.7543,
         "pareto_front": 1,
-        "n_presets_top10": 1,
+        "n_presets_top10": 0,
         "robust": false
       }
     },
@@ -548,7 +548,7 @@
         "score_water_first": 0.2849,
         "score_low_cost": 0.7504,
         "pareto_front": 1,
-        "n_presets_top10": 1,
+        "n_presets_top10": 0,
         "robust": false
       }
     },
@@ -1099,7 +1099,7 @@
         "score_water_first": 0.2945,
         "score_low_cost": 0.7585,
         "pareto_front": 2,
-        "n_presets_top10": 1,
+        "n_presets_top10": 0,
         "robust": false
       }
     },
@@ -1157,7 +1157,7 @@
         "score_water_first": 0.2962,
         "score_low_cost": 0.7574,
         "pareto_front": 2,
-        "n_presets_top10": 1,
+        "n_presets_top10": 0,
         "robust": false
       }
     },

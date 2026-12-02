@@ -103,3 +103,30 @@ def test_summary_json_matches_source_csvs():
     assert len(summary["single_vs_agreement_table"]) == len(df_sva)
     assert len(summary["equal_size_table"]) == len(df_eq)
     assert len(summary["scenario_table"]) == len(df_scen)
+
+
+def test_variants_json_valid():
+    var_path = DOCS_DATA / "variants.json"
+    assert var_path.exists(), "docs/data/variants.json missing"
+    variants = json.loads(var_path.read_text(encoding="utf-8"))
+    assert len(variants) == 624
+
+    req_keys = {
+        "site_id", "lat", "lon", "height_m", "effective_storage_m3",
+        "cost_proxy", "submerged_ha", "obj_storage_good", "obj_cost_good",
+        "obj_submerged_good", "pareto_front", "agreement_class",
+        "ahp_score", "ml_prob", "robust",
+    }
+    for v in variants:
+        assert req_keys.issubset(v.keys())
+        _assert_finite(v["lat"], "lat")
+        _assert_finite(v["lon"], "lon")
+        assert LON_MIN <= v["lon"] <= LON_MAX
+        assert LAT_MIN <= v["lat"] <= LAT_MAX
+        for k in [
+            "height_m", "effective_storage_m3", "cost_proxy", "submerged_ha",
+            "obj_storage_good", "obj_cost_good", "obj_submerged_good",
+            "ahp_score", "ml_prob",
+        ]:
+            _assert_finite(v[k], k)
+

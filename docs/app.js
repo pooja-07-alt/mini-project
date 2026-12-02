@@ -22,6 +22,7 @@
   let summaryData = null;
   let agreementFeatures = [];
   let rankedFeatures = [];
+  let allVariants = [];
   let currentTop15 = [];
   let selectedSiteId = null;
 
@@ -128,12 +129,13 @@
       `${cls}: ${CLASS_MEANINGS[cls] || ""}`;
 
     const mlVal = props.ml_prob !== undefined ? props.ml_prob : props.ml_score;
+    const chosenH = props.height_m !== undefined ? props.height_m : props.best_height_m;
     const cells = [
       ["Coordinates", `${Number(lat).toFixed(4)}, ${Number(lon).toFixed(4)}`],
       ["AHP Score", Number(props.ahp_score).toFixed(2)],
       ["ML Prob (OOF)", Number(mlVal).toFixed(4)],
       ["Agreement Class", cls],
-      ["Best Dam Height", props.best_height_m !== undefined ? `${props.best_height_m} m` : "–"],
+      ["Chosen Dam Height", chosenH !== undefined ? `${chosenH} m` : "–"],
       ["Effective Storage", props.effective_storage_m3 !== undefined ? `${Number(props.effective_storage_m3).toFixed(1)} m³` : "–"],
       ["Cost Proxy (unitless)", props.cost_proxy !== undefined ? Number(props.cost_proxy).toFixed(1) : "–"],
       ["Submerged Cropland", props.submerged_ha !== undefined ? `${Number(props.submerged_ha).toFixed(4)} ha` : "–"],
@@ -199,30 +201,49 @@
       marker.addTo(agreementLayer);
     });
 
-    // 2. Filter & live-rank ranked sites
-    const filteredRanked = rankedFeatures
-      .filter((feat) => {
-        const p = feat.properties;
-        if (!f.classes.has(p.agreement_class)) return false;
-        if (p.ahp_score < f.ahpMin || p.ahp_score > f.ahpMax) return false;
-        if (p.ml_prob < f.mlMin || p.ml_prob > f.mlMax) return false;
-        if (f.paretoOnly && p.pareto_front !== 1) return false;
-        if (f.robustOnly && !p.robust) return false;
-        return true;
-      })
-      .map((feat) => ({
-        feat,
-        liveScore: computeLiveScore(feat.properties, w),
-      }))
-      .sort((a, b) => b.liveScore - a.liveScore);
+    // 2. Variant-level live ranking: pick each site's best variant for current slider weights
+    const bestBySite = new Map();
+    const sourceRows = allVariants.length > 0
+      ? allVariants
+      : rankedFeatures.map((feat) => ({
+          ...feat.properties,
+          height_m: feat.properties.best_height_m,
+          lat: feat.geometry.coordinates[1],
+          lon: feat.geometry.coordinates[0],
+        }));
 
-    filteredRanked.forEach(({ feat, liveScore }) => {
-      const p = feat.properties;
-      const [lon, lat] = feat.geometry.coordinates;
-      const isF1 = p.pareto_front === 1;
-      const isRob = Boolean(p.robust);
+    sourceRows.forEach((v) => {
+      if (!f.classes.has(v.agreement_class)) return;
+      if (v.ahp_score < f.ahpMin || v.ahp_score > f.ahpMax) return;
+      if (v.ml_prob < f.mlMin || v.ml_prob > f.mlMax) return;
+      if (f.robustOnly && !v.robust) return;
 
-      const marker = L.circleMarker([lat, lon], {
+      const score = computeLiveScore(v, w);
+      const prev = bestBySite.get(v.site_id);
+      if (
+        !prev ||
+        score > prev.liveScore ||
+        (Math.abs(score - prev.liveScore) <= 1e-12 && v.effective_storage_m3 > prev.v.effective_storage_m3)
+      ) {
+        bestBySite.set(v.site_id, { v, liveScore: score });
+      }
+    });
+
+    const filteredRanked = Array.from(bestBySite.values())
+      .filter(({ v }) => !f.paretoOnly || v.pareto_front === 1)
+      .sort((a, b) => {
+        if (b.liveScore !== a.liveScore) return b.liveScore - a.liveScore;
+        if (b.v.effective_storage_m3 !== a.v.effective_storage_m3) {
+          return b.v.effective_storage_m3 - a.v.effective_storage_m3;
+        }
+        return a.v.site_id - b.v.site_id;
+      });
+
+    filteredRanked.forEach(({ v, liveScore }) => {
+      const isF1 = v.pareto_front === 1;
+      const isRob = Boolean(v.robust);
+
+      const marker = L.circleMarker([v.lat, v.lon], {
         radius: isRob ? 9 : isF1 ? 7.5 : 5.5,
         color: isRob ? "#f0b429" : isF1 ? "#ffffff" : "#009E73",
         weight: isRob ? 3 : isF1 ? 2.2 : 1,
@@ -230,9 +251,9 @@
         fillOpacity: 0.9,
       });
       marker.bindTooltip(
-        `Site #${p.site_id} | Score ${liveScore.toFixed(3)} | Front ${p.pareto_front}${isRob ? " (Robust)" : ""}`
+        `Site #${v.site_id} (h=${v.height_m}m) | Score ${liveScore.toFixed(3)} | Front ${v.pareto_front}${isRob ? " (Robust)" : ""}`
       );
-      marker.on("click", () => showSiteDetail(p, lat, lon));
+      marker.on("click", () => showSiteDetail(v, v.lat, v.lon));
       marker.addTo(rankedLayer);
     });
 
@@ -248,21 +269,20 @@
     }
 
     listEl.innerHTML = currentTop15
-      .map(({ feat, liveScore }, idx) => {
-        const p = feat.properties;
-        const activeCls = p.site_id === selectedSiteId ? "active" : "";
+      .map(({ v, liveScore }, idx) => {
+        const activeCls = v.site_id === selectedSiteId ? "active" : "";
         return `
-          <div class="site-row ${activeCls}" role="listitem" tabindex="0" data-site-id="${p.site_id}">
+          <div class="site-row ${activeCls}" role="listitem" tabindex="0" data-site-id="${v.site_id}">
             <div class="site-row-top">
-              <span>#${idx + 1} · Site ${p.site_id}</span>
+              <span>#${idx + 1} · Site ${v.site_id} (h=${v.height_m}m)</span>
               <span>
-                ${p.pareto_front === 1 ? '<span class="pill pill-f1">F1</span>' : `F${p.pareto_front}`}
-                ${p.robust ? '<span class="pill pill-robust">Robust</span>' : ""}
+                ${v.pareto_front === 1 ? '<span class="pill pill-f1">F1</span>' : `F${v.pareto_front}`}
+                ${v.robust ? '<span class="pill pill-robust">Robust</span>' : ""}
               </span>
             </div>
             <div class="site-row-sub">
-              <span>Score: <strong>${liveScore.toFixed(3)}</strong> · h=${p.best_height_m}m</span>
-              <span>${Number(p.effective_storage_m3).toFixed(0)} m³</span>
+              <span>Score: <strong>${liveScore.toFixed(3)}</strong> · h=${v.height_m}m</span>
+              <span>${Number(v.effective_storage_m3).toFixed(0)} m³</span>
             </div>
           </div>`;
       })
@@ -270,12 +290,11 @@
 
     listEl.querySelectorAll(".site-row").forEach((el) => {
       const sid = Number(el.dataset.siteId);
-      const item = currentTop15.find((x) => x.feat.properties.site_id === sid);
+      const item = currentTop15.find((x) => x.v.site_id === sid);
       if (!item) return;
       const activateRow = () => {
-        const [lon, lat] = item.feat.geometry.coordinates;
-        map.flyTo([lat, lon], 13, { duration: 0.7 });
-        showSiteDetail(item.feat.properties, lat, lon);
+        map.flyTo([item.v.lat, item.v.lon], 13, { duration: 0.7 });
+        showSiteDetail(item.v, item.v.lat, item.v.lon);
         render();
       };
       el.addEventListener("click", activateRow);
@@ -348,13 +367,11 @@
         "pareto_front", "robust", "live_weighted_score",
       ];
       const csvRows = [headers.join(",")];
-      currentTop15.forEach(({ feat, liveScore }, idx) => {
-        const p = feat.properties;
-        const [lon, lat] = feat.geometry.coordinates;
+      currentTop15.forEach(({ v, liveScore }, idx) => {
         csvRows.push([
-          idx + 1, p.site_id, lat, lon, p.agreement_class, p.ahp_score, p.ml_prob,
-          p.best_height_m, p.effective_storage_m3, p.cost_proxy, p.submerged_ha,
-          p.pareto_front, p.robust, liveScore.toFixed(4),
+          idx + 1, v.site_id, v.lat, v.lon, v.agreement_class, v.ahp_score, v.ml_prob,
+          v.height_m, v.effective_storage_m3, v.cost_proxy, v.submerged_ha,
+          v.pareto_front, v.robust, liveScore.toFixed(4),
         ].join(","));
       });
       const blob = new Blob([csvRows.join("\n")], { type: "text/csv;charset=utf-8;" });
@@ -376,15 +393,17 @@
     setupEvents();
     await loadConfigBanner();
 
-    const [agreeRes, rankedRes, sumRes] = await Promise.all([
+    const [agreeRes, rankedRes, sumRes, varRes] = await Promise.all([
       fetch("data/agreement_sites.geojson"),
       fetch("data/ranked_sites.geojson"),
       fetch("data/summary.json"),
+      fetch("data/variants.json"),
     ]);
 
     const agreeGj = await agreeRes.json();
     const rankedGj = await rankedRes.json();
     summaryData = await sumRes.json();
+    allVariants = await varRes.json();
 
     agreementFeatures = agreeGj.features || [];
     rankedFeatures = rankedGj.features || [];
