@@ -420,6 +420,18 @@ Status: SYNTHETIC - pipeline test, not a real finding.
 
 Documented Decision D-23 in `DECISIONS.md`.
 
+### Step 2: Open-Data Download (`src/real/download_data.py`) ✅
+
+**Date completed:** 2026-12-03
+
+**What was done:**
+- Set pour point (`77.719462, 13.666319`) and download parameters in `config.yaml`.
+- Downloaded, clipped, and reprojected to `EPSG:32643`: Copernicus GLO-30 DEM (`dem_utm.tif`), ESA WorldCover 2021 v200 (`worldcover_utm.tif`), and OSM roads (1,681) + settlements (284).
+- CHIRPS v2.0 annual URL returned HTTP 404; created `data/real/raw/manual/rainfall_mean_mm.txt` placeholder.
+- Documented manual soil/lithology sources in `DATA_SOURCES.md` and recorded provenance + SHA-256 + `licence: UNVERIFIED` in `data/real/DATA_LOG.md`.
+
+Documented Decision D-24 in `DECISIONS.md`.
+
 ---
 
 ## Stage 3 — Terrain Processing ⬜

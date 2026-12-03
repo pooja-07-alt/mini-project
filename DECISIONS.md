@@ -410,4 +410,16 @@ Use exact brute-force non-dominated sorting (`NonDominatedSorting`) for the curr
 
 ---
 
+### D-24: Stage 2 Step 2 — Open-Data Downloads & CHIRPS Manual Fallback (`src/real/download_data.py`)
+
+- Set `real.pour_point_lon = 77.719462` and `real.pour_point_lat = 13.666319` in `config.yaml` (30 km × 30 km buffered download box around the pour point).
+- Downloaded and reprojected to `EPSG:32643`:
+  - Copernicus GLO-30 DEM (`N13_00_E077_00`, 30 m)
+  - ESA WorldCover 2021 v200 (`N12E075`, 10 m, nearest-neighbor resampling)
+  - OpenStreetMap roads (1,681 features) and settlements (284 features) via Overpass API
+- CHIRPS v2.0 annual `.tif` returned `HTTP 404`; per project integrity rules, did not fabricate rainfall and created `data/real/raw/manual/rainfall_mean_mm.txt` as a manual placeholder.
+- Soil and lithology are not downloaded automatically and are documented in `DATA_SOURCES.md`.
+
+---
+
 *(continue for each stage)*

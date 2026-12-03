@@ -165,3 +165,16 @@ Every column in `data/tables/synthetic_checkdam_candidates_v2.csv` is an arbitra
 | `protected_area_flag` | WDPA / Karnataka Forest Department boundaries | Unverified |
 | `label` | India-WRIS / KSNDMC / KMI existing check dams (`1`) + negative sample (`0`) | Unverified |
 
+---
+
+## Stage 2 Real-Data Gaps (Soil & Lithology — Manual Download Required)
+
+Soil texture and bedrock lithology are **not downloaded automatically** in `src/real/download_data.py`. To populate real-data soil and lithology features in later stages, obtain them manually and place them in `data/real/raw/manual/`:
+
+- **Soil Texture:**
+  - **ISRIC SoilGrids (250 m):** https://soilgrids.org/ (sand/silt/clay fractions)
+  - **NBSS&LUP (ICAR-National Bureau of Soil Survey and Land Use Planning):** district soil maps for Chikkaballapur, Karnataka
+- **Lithology / Geology:**
+  - **GSI Bhukosh (Geological Survey of India, 1:50,000):** https://bhukosh.gsi.gov.in/ (Karnataka bedrock / aquifer polygons)
+
+

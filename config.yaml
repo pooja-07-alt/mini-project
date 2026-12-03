@@ -246,11 +246,23 @@ real:
   study_area_name: "Bhairasagara Watershed, Chikkaballapur District, Karnataka"
   crs: "EPSG:32643"                 # UTM Zone 43N; ASSUMPTION - verify it matches the area
   aoi_polygon_path: "data/real/raw/manual/aoi.geojson"
-  pour_point_lon: null              # WGS84 longitude (decimal degrees); set if no AOI polygon
-  pour_point_lat: null              # WGS84 latitude (decimal degrees); set if no AOI polygon
+  pour_point_lon: 77.719462         # WGS84 longitude (decimal degrees)
+  pour_point_lat: 13.666319         # WGS84 latitude (decimal degrees)
+  pour_snap_m: 300                  # ASSUMPTION - verify: max snap distance to nearest high-flow stream cell (m)
   aoi_buffer_m: 1000                # Buffer around AOI bounding box for raster clipping (m)
+  download_bbox_radius_km: 15.0     # ASSUMPTION - verify: half-width of download bbox around pour point when no AOI polygon
+  min_watershed_area_km2: 20.0      # Sanity check lower bound (km2)
+  max_watershed_area_km2: 300.0     # Sanity check upper bound (km2)
   stream_threshold_km2: 0.5         # ASSUMPTION - verify: contributing-area threshold for stream initiation
   candidate_spacing_m: 100          # Spacing between sampled candidate points along stream lines (m)
+  downloads:
+    # ASSUMPTION - verify URL patterns and tile naming
+    copernicus_dem_url_template: "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_{ns}{lat:02d}_00_{ew}{lon:03d}_00_DEM/Copernicus_DSM_COG_10_{ns}{lat:02d}_00_{ew}{lon:03d}_00_DEM.tif"
+    worldcover_url_template: "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_{ns}{lat:02d}{ew}{lon:03d}_Map.tif"
+    overpass_url: "https://overpass-api.de/api/interpreter"
+    chirps_url_template: "https://data.chc.ucsb.edu/products/CHIRPS-2.0/global_annual/tifs/chirps-v2.0.{year}.tif"
+    chirps_years: [2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020]
+    request_timeout_sec: 120
   paths:
     raw_dir: "data/real/raw"
     manual_dir: "data/real/raw/manual"
