@@ -1,0 +1,242 @@
+# ==============================================================================
+# CONFIGURATION FILE — Check Dam Site Selection Pipeline (Stage 1b Refactor)
+# ==============================================================================
+# Note: Every threshold, weight, and parameter is defined here to avoid magic numbers.
+# Anything not yet field-verified is explicitly marked ASSUMPTION - verify.
+# SYNTHETIC - pipeline test, not a real finding.
+# ==============================================================================
+
+pipeline:
+  name: "checkdam_site_selection_stage1b"
+  environment: "synthetic_testing"
+  random_seed: 42
+  synthetic_label: "SYNTHETIC - pipeline test, not a real finding"
+
+paths:
+  synthetic_v1_csv: "data/tables/synthetic_checkdam_features.csv"
+  synthetic_v2_csv: "data/tables/synthetic_checkdam_candidates_v2.csv"
+  candidates_filtered_csv: "data/tables/candidates_v2.csv"
+  candidates_ahp_csv: "data/tables/candidates_v2_ahp.csv"
+  constraint_funnel_csv: "outputs/stage1b_constraint_funnel.csv"
+  block_class_counts_csv: "outputs/stage1b_block_class_counts.csv"
+  cv_ml_only_csv: "outputs/stage1b_cv_ml_only.csv"
+  cv_ml_ahp_csv: "outputs/stage1b_cv_ml_ahp.csv"
+  oof_ml_only_csv: "outputs/stage1b_oof_ml_only.csv"
+  oof_ml_ahp_csv: "outputs/stage1b_oof_ml_ahp.csv"
+  oof_with_ahp_csv: "outputs/stage1b_oof_ml_ahp.csv"
+  comparison_table_csv: "outputs/stage1b_comparison_table.csv"
+  comparison_table_md: "outputs/stage1b_comparison_table.md"
+  comparison_notes_md: "outputs/stage1b_comparison_notes.md"
+  scenario_comparison_csv: "outputs/stage1b_scenario_comparison.csv"
+  per_fold_table_csv: "outputs/stage1b_per_fold_metrics.csv"
+  roc_pr_plot_png: "outputs/stage1b_roc_pr_curves.png"
+  shap_summary_plot_png: "outputs/stage1b_shap_summary.png"
+  field_verification_csv: "outputs/field_verification.csv"
+  agreement_geojson: "outputs/stage1b_agreement_map.geojson"
+  agreement_sites_csv: "outputs/stage1b_agreement_sites.csv"
+  agreement_map_png: "outputs/stage1b_agreement_map.png"
+  agreement_sensitivity_csv: "outputs/stage1b_agreement_sensitivity.csv"
+  agreement_docs_geojson: "docs/data/agreement_sites.geojson"
+  main_dataset_hash_txt: "outputs/stage1b_main_dataset_hash.txt"
+  ranked_sites_csv: "outputs/stage1b_ranked_sites.csv"
+  ranked_docs_geojson: "docs/data/ranked_sites.geojson"
+  docs_geojson: "docs/data/recommended_sites.geojson"
+  optimization_top15_csv: "outputs/stage1b_top15_ranked_sites.csv"
+  rank_sensitivity_csv: "outputs/stage1b_rank_sensitivity.csv"
+  tradeoff_plot_png: "outputs/stage1b_optimization_tradeoffs.png"
+  nsga2_comparison_csv: "outputs/stage1b_nsga2_validation.csv"
+  citations_to_verify_md: "docs/CITATIONS_TO_VERIFY.md"
+
+synthetic_v2:
+  n_samples: 3000
+  n_spatial_blocks: 8
+  random_seed: 42
+  positive_fraction: 0.22 # assumed expert-style judgement; literature support UNVERIFIED
+  scenario: "ahp_aligned" # Options: "ahp_aligned" (follows AHP priority), "ahp_misaligned" (rainfall/geology dominate)
+  lat_range: [15.10, 15.65] # Representative sub-watershed box in Karnataka
+  lon_range: [75.05, 75.60]
+  # Latent process weights for realistic label generation:
+  latent_weights:
+    slope: 0.25
+    flow: 0.20
+    rainfall: 0.15
+    geology: 0.15
+    road: 0.10
+    unobserved: 0.35 # Unobserved factor ensures max achievable AUC is ~0.75-0.90
+  logistic_noise_scale: 0.65
+  target_positive_rate: 0.30  # ASSUMPTION - verify: in real data, existing check dams are a small share of stream candidates
+  intercept_ahp_aligned: -3.8252   # calibrated so post-constraint rate ~ target_positive_rate
+  intercept_ahp_misaligned: -4.4294 # calibrated so post-constraint rate ~ target_positive_rate; kept equal for fair scenario comparison
+
+# ── Step 1: Hard Constraints ──────────────────────────────────────────────────
+# Rules to prune unviable sites before AHP and ML scoring.
+# Negative training samples for ML must only come from passed sites.
+constraints:
+  stream_order_min: 1           # assumed expert-style judgement; literature support UNVERIFIED (IMSD / Karnataka guidelines to be checked)
+  stream_order_max: 3           # assumed expert-style judgement; literature support UNVERIFIED: check dams usually built on 1st to 3rd order streams
+  slope_deg_min: 1.0            # assumed expert-style judgement; literature support UNVERIFIED: avoids flat stagnant basins
+  slope_deg_max: 15.0           # assumed expert-style judgement; literature support UNVERIFIED: steep gorges risk wall collapse and high scouring
+  min_catchment_area_km2: 1.0   # assumed expert-style judgement; literature support UNVERIFIED: ensures sufficient drainage yield
+  max_valley_width_m: 120.0     # assumed expert-style judgement; literature support UNVERIFIED: wider valleys require uneconomical masonry/bund lengths
+  excluded_lulc_classes:        # assumed expert-style judgement; literature support UNVERIFIED: cannot construct on water bodies, forests, or settlements
+    - "built_up"
+    - "water"
+    - "forest"
+  min_dist_to_settlement_m: 150.0 # assumed expert-style judgement; literature support UNVERIFIED: avoids safety hazards and direct village flooding
+  exclude_protected_areas: true # assumed expert-style judgement; literature support UNVERIFIED: legal and environmental protection exclusion
+
+# ── Step 2: AHP (Analytic Hierarchy Process) ──────────────────────────────────
+# Multi-criteria decision weights derived from pairwise comparison matrix.
+# Fixed beforehand; NEVER tuned with labels. Consistency Ratio (CR) must be < 0.10.
+# All matrix comparisons are assumed expert-style judgements; literature support UNVERIFIED.
+ahp:
+  max_cr: 0.10
+  score_multiplier: 100.0 # Scales ahp_score to 0-100 range
+  # Principal eigenvector weights computed from pairwise matrix (CR = 0.0097 < 0.10):
+  weights:
+    slope_deg: 0.2347
+    flow_accum: 0.2347
+    twi: 0.1402
+    rainfall_mm: 0.1402
+    soil_texture: 0.0823
+    lithology: 0.0823
+    cropland_fraction_upstream: 0.0510
+    dist_to_road_m: 0.0344
+  criteria:
+    - "slope_deg"
+    - "flow_accum"
+    - "twi"
+    - "rainfall_mm"
+    - "soil_texture"
+    - "lithology"
+    - "cropland_fraction_upstream"
+    - "dist_to_road_m"
+  # Pairwise comparison matrix entries (upper triangle or full matrix)
+  # Rows and columns order: [slope, flow_accum, twi, rainfall, soil, lithology, crop_upstream, dist_road]
+  pairwise_matrix:
+    - [1.000, 1.000, 2.000, 2.000, 3.000, 3.000, 4.000, 5.000]
+    - [1.000, 1.000, 2.000, 2.000, 3.000, 3.000, 4.000, 5.000]
+    - [0.500, 0.500, 1.000, 1.000, 2.000, 2.000, 3.000, 4.000]
+    - [0.500, 0.500, 1.000, 1.000, 2.000, 2.000, 3.000, 4.000]
+    - [0.333, 0.333, 0.500, 0.500, 1.000, 1.000, 2.000, 3.000]
+    - [0.333, 0.333, 0.500, 0.500, 1.000, 1.000, 2.000, 3.000]
+    - [0.250, 0.250, 0.333, 0.333, 0.500, 0.500, 1.000, 2.000]
+    - [0.200, 0.200, 0.250, 0.250, 0.333, 0.333, 0.500, 1.000]
+  # Fit scoring parameters for converting physical attributes to [0, 1] fit score:
+  fit_functions:
+    slope_optimal_range: [3.0, 8.0] # Peak suitability between 3 and 8 degrees
+    slope_max_acceptable: 15.0
+    soil_scores:
+      clay: 1.00
+      loamy: 0.85
+      sandy: 0.30
+      gravelly: 0.20
+    lithology_scores:
+      gneiss: 0.90
+      granite: 0.85
+      basalt: 0.70
+      sandstone: 0.40
+      alluvium: 0.30
+
+# ── Step 3 & 4: Machine Learning ──────────────────────────────────────────────
+ml:
+  block_column: "block_id"
+  label_column: "label"
+  base_features:
+    - "elevation_m"
+    - "slope_deg"
+    - "stream_order"
+    - "flow_accum"
+    - "catchment_area_km2"
+    - "twi"
+    - "valley_width_m"
+    - "stream_width_m"
+    - "rainfall_mm"
+    - "cropland_fraction_upstream"
+    - "dist_to_road_m"
+    - "dist_to_settlement_m"
+  categorical_features:
+    - "lulc_class"
+    - "soil_texture"
+    - "lithology"
+  random_forest:
+    n_estimators: 250
+    max_depth: 8
+    min_samples_leaf: 6
+    class_weight: "balanced"
+    random_state: 42
+    n_jobs: -1
+  xgboost:
+    n_estimators: 250
+    max_depth: 4
+    learning_rate: 0.04
+    subsample: 0.8
+    colsample_bytree: 0.8
+    scale_pos_weight: 3.5
+    random_state: 42
+    eval_metric: "logloss"
+
+# ── Step 6: Agreement Map ─────────────────────────────────────────────────────
+# ahp_score and ml_score are INDEPENDENT: ml_source must be ML-ONLY (no ahp_score feature).
+# See DECISIONS.md D-18. RF vs XGBoost differ by < fold-std; RF is convention not performance claim.
+agreement:
+  top_percentile: 0.30 # Top 30% by score defines "high" category; tested at 20% and 40% in sensitivity table
+  ml_source: "rf_ml_only"  # RF vs XGBoost differ by < fold-std; RF is convention, not performance claim (D-18)
+  wilson_z: 1.96           # z-score for 95% Wilson score confidence interval
+  classes:
+    both_high: "both_high"
+    ml_only_high: "ml_only_high"
+    ahp_only_high: "ahp_only_high"
+    both_low: "both_low"
+  sensitivity_percentiles: [0.20, 0.30, 0.40]
+
+# ── Step 7: Hydrology (SCS Curve Number) & Multi-Objective Optimization ────────
+hydrology:
+  # SCS Curve Number (CN) parameters — all ASSUMPTION - verify against field soil/LULC manuals
+  initial_abstraction_ratio: 0.20   # ASSUMPTION - verify: standard SCS Ia = 0.2 * S
+  storm_event_fraction: 0.15        # ASSUMPTION - verify: converts annual rainfall_mm to representative design storm depth
+  default_cn: 75.0                  # ASSUMPTION - verify: fallback CN if soil/LULC combo not found
+  cn_by_soil:                       # ASSUMPTION - verify: base CN by soil texture (higher clay = higher runoff CN)
+    clay: 84.0
+    loamy: 76.0
+    sandy: 65.0
+    gravelly: 60.0
+  cn_lulc_adjustment:               # ASSUMPTION - verify: additive adjustment by LULC class
+    cropland: 2.0
+    scrub: 0.0
+    fallow: 3.0
+    barren: 5.0
+    forest: -6.0
+    built_up: 10.0
+    water: 0.0
+  cn_bounds: [35.0, 98.0]           # Physical bounds for SCS CN
+
+optimization:
+  include_classes: ["both_high"]    # Agreement classes included in optimization ranking
+  min_sites_for_ranking: 15         # If fewer than 15 sites, warn and add ml_only_high + ahp_only_high
+  height_grid_m: [1.5, 2.0, 2.5, 3.0, 3.5, 4.0]  # ASSUMPTION - verify: candidate check dam crest heights (m)
+  use_runoff_cap: true              # Cap geometric storage by SCS-CN runoff_volume * capture_fraction
+  capture_fraction: 0.25            # ASSUMPTION - verify: max fraction of runoff volume captured by single check dam
+  min_slope_deg_for_geom: 0.5       # Floor on slope_deg to prevent division by zero in tan(slope)
+  storage_efficiency_factor: 0.60   # ASSUMPTION - verify: reservoir prism shape factor (0.60)
+  cost_slope_coeff: 0.05            # ASSUMPTION - verify: unitless slope earthwork multiplier
+  cost_road_coeff: 0.0005           # ASSUMPTION - verify: unitless road transport multiplier
+  top_n_export: 15
+  top_k_sensitivity: 10             # Top-K overlap in rank-sensitivity table
+  weight_presets:
+    balanced:
+      storage: 0.40
+      cost_proxy: 0.35
+      submerged_ha: 0.25
+    water_first:
+      storage: 0.70
+      cost_proxy: 0.20
+      submerged_ha: 0.10
+    low_cost:
+      storage: 0.20
+      cost_proxy: 0.50
+      submerged_ha: 0.30
+  nsga2:                            # Step 7b optional validation configs
+    pop_sizes: [50, 100]
+    n_gens_list: [40, 80]
+    seed: 42

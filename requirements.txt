@@ -28,10 +28,12 @@ jupyter>=1.0
 ipykernel>=6.0
 ipywidgets>=8.0
 
-# Utilities
+# Utilities & Testing
 tqdm>=4.65
 pyyaml>=6.0
 python-dotenv>=1.0
+tabulate>=0.9
+pytest>=7.4
 
 # Google Earth Engine (register separately at earthengine.google.com)
 earthengine-api>=0.1.380

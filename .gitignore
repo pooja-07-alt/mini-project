@@ -30,6 +30,8 @@ build/
 !data/tables/*.json
 !outputs/*.json
 !outputs/**/*.json
+!docs/*.json
+!docs/**/*.json
 credentials.json
 service_account.json
 *_key.json

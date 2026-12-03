@@ -1,151 +1,156 @@
 """
 dashboard_export.py
 ───────────────────
-Exports model outputs to GeoJSON for the Leaflet dashboard.
+Stage 1b Step 8: Export pipeline outputs to docs/data/ and docs/img/
+for the static Leaflet dashboard (docs/index.html).
 
-In Stage 1 (synthetic data): exports a GeoJSON with placeholder coordinates.
-In Stage 7 (real data): exports real lat/long coordinates with all feature
-values and SHAP explanations as GeoJSON properties.
+Outputs:
+  - docs/data/agreement_sites.geojson  ([lon, lat] order)
+  - docs/data/ranked_sites.geojson     ([lon, lat] order, includes obj_*_good & robust)
+  - docs/data/summary.json             (counts, comparison, single_vs_agreement, equal_size, scenario)
+  - docs/img/stage1b_roc_pr_curves.png
+  - docs/img/stage1b_optimization_tradeoffs.png
 
-The Leaflet dashboard (docs/index.html) reads this file directly.
-No backend server is needed.
+SYNTHETIC - pipeline test, not a real finding.
 """
 
 from __future__ import annotations
 
+import argparse
 import json
+import shutil
 from pathlib import Path
 from typing import Optional
 
 import numpy as np
 import pandas as pd
+import yaml
+
+from src.agreement import build_geojson as build_agreement_geojson
+from src.optimization import build_ranked_geojson
+
+DEFAULT_CONFIG_PATH = Path(__file__).resolve().parent.parent / "config.yaml"
 
 
-OUTPUT_DIR = Path(__file__).parent.parent / "outputs"
-GEOJSON_PATH = OUTPUT_DIR / "recommended_sites.geojson"
-DOCS_GEOJSON_PATH = Path(__file__).parent.parent / "docs" / "data" / "recommended_sites.geojson"
+def load_config(config_path: Optional[str | Path] = None) -> dict:
+    """Load configuration dictionary from YAML file."""
+    path = Path(config_path) if config_path else DEFAULT_CONFIG_PATH
+    with open(path, "r", encoding="utf-8") as f:
+        return yaml.safe_load(f)
 
 
-def df_to_geojson(
-    df: pd.DataFrame,
-    lat_col: Optional[str] = "lat",
-    lon_col: Optional[str] = "lon",
-    output_path: Optional[Path] = None,
-    title: str = "Recommended Check Dam Sites",
-) -> dict:
-    """
-    Convert a DataFrame of recommended sites to GeoJSON FeatureCollection.
-
-    Parameters
-    ----------
-    df          : DataFrame with site attributes. Must have lat/lon columns
-                  (or placeholder coordinates for Stage 1).
-    lat_col     : Column name for latitude
-    lon_col     : Column name for longitude
-    output_path : If given, saves the GeoJSON to this path
-    title       : Human-readable title stored in GeoJSON metadata
-
-    Returns
-    -------
-    GeoJSON dict (FeatureCollection)
-    """
-    features = []
+def _df_to_records(df: pd.DataFrame) -> list[dict]:
+    """Convert DataFrame to JSON-safe list of dicts (no NaN/Inf)."""
+    records = []
     for _, row in df.iterrows():
-        # Build properties dict from all non-geometry columns
-        props = {}
+        rec = {}
         for col in df.columns:
-            if col in (lat_col, lon_col):
-                continue
             val = row[col]
-            # Convert numpy types to native Python for JSON serialisation
             if isinstance(val, (np.integer,)):
                 val = int(val)
-            elif isinstance(val, (np.floating,)):
-                val = round(float(val), 4)
-            elif isinstance(val, float) and np.isnan(val):
-                val = None
-            props[col] = val
+            elif isinstance(val, (np.floating, float)):
+                val = None if (np.isnan(val) or np.isinf(val)) else float(val)
+            elif isinstance(val, (np.bool_, bool)):
+                val = bool(val)
+            rec[col] = val
+        records.append(rec)
+    return records
 
-        # Geometry
-        lat = float(row.get(lat_col, 0.0))
-        lon = float(row.get(lon_col, 0.0))
 
-        feature = {
-            "type": "Feature",
-            "geometry": {
-                "type": "Point",
-                "coordinates": [lon, lat],  # GeoJSON is [lon, lat]
-            },
-            "properties": props,
-        }
-        features.append(feature)
+def export_dashboard_data(config: Optional[dict] = None) -> dict:
+    """
+    Read real pipeline CSVs from outputs/ and export:
+      - docs/data/agreement_sites.geojson
+      - docs/data/ranked_sites.geojson
+      - docs/data/summary.json
+      - docs/img/stage1b_roc_pr_curves.png
+      - docs/img/stage1b_optimization_tradeoffs.png
+    """
+    if config is None:
+        config = load_config()
 
-    geojson = {
-        "type": "FeatureCollection",
-        "metadata": {
-            "title":        title,
-            "n_sites":      len(features),
-            "generated_by": "checkdam-siting pipeline",
-        },
-        "features": features,
+    root = Path(__file__).resolve().parent.parent
+    docs_data = root / "docs" / "data"
+    docs_img = root / "docs" / "img"
+    docs_data.mkdir(parents=True, exist_ok=True)
+    docs_img.mkdir(parents=True, exist_ok=True)
+
+    # 1. GeoJSONs from CSVs
+    df_agree = pd.read_csv(root / config["paths"]["agreement_sites_csv"])
+    agree_gj = build_agreement_geojson(df_agree)
+    agree_gj_path = docs_data / "agreement_sites.geojson"
+    agree_gj_path.write_text(json.dumps(agree_gj, indent=2), encoding="utf-8")
+
+    df_ranked = pd.read_csv(root / config["paths"]["ranked_sites_csv"])
+    ranked_gj = build_ranked_geojson(df_ranked)
+    ranked_gj_path = docs_data / "ranked_sites.geojson"
+    ranked_gj_path.write_text(json.dumps(ranked_gj, indent=2), encoding="utf-8")
+
+    # 1b. Variants JSON for live height-dependent dashboard re-ranking (Step 8b)
+    variants_csv_path = root / "outputs" / "stage1b_variants.csv"
+    df_variants = pd.read_csv(variants_csv_path)
+    variant_cols = [
+        "site_id", "lat", "lon", "height_m", "effective_storage_m3",
+        "cost_proxy", "submerged_ha", "obj_storage_good", "obj_cost_good",
+        "obj_submerged_good", "pareto_front", "agreement_class",
+        "ahp_score", "ml_prob", "robust",
+    ]
+    variants_records = _df_to_records(df_variants[variant_cols])
+    variants_json_path = docs_data / "variants.json"
+    variants_json_path.write_text(json.dumps(variants_records), encoding="utf-8")
+
+    # 2. Summary JSON copied strictly from outputs/*.csv
+    df_comp = pd.read_csv(root / config["paths"]["comparison_table_csv"])
+    df_sva = pd.read_csv(root / "outputs" / "stage1b_single_vs_agreement.csv")
+    df_eq = pd.read_csv(root / "outputs" / "stage1b_equal_size_comparison.csv")
+    df_scen = pd.read_csv(root / config["paths"]["scenario_comparison_csv"])
+    df_rsens = pd.read_csv(root / config["paths"]["rank_sensitivity_csv"])
+
+    counts_per_class = {
+        str(k): int(v)
+        for k, v in df_agree["agreement_class"].value_counts().items()
     }
 
-    if output_path is not None:
-        output_path = Path(output_path)
-        output_path.parent.mkdir(parents=True, exist_ok=True)
-        with open(output_path, "w", encoding="utf-8") as f:
-            json.dump(geojson, f, indent=2, ensure_ascii=False)
-        print(f"✅  GeoJSON saved to: {output_path}")
+    summary = {
+        "notice": "SYNTHETIC - pipeline test, not a real finding.",
+        "total_candidates": int(len(df_agree)),
+        "ranked_sites_count": int(len(df_ranked)),
+        "pareto_front1_count": int((df_ranked["pareto_front"] == 1).sum()),
+        "robust_sites_count": int(df_ranked["robust"].sum()),
+        "counts_per_class": counts_per_class,
+        "weight_presets": config["optimization"]["weight_presets"],
+        "comparison_table": _df_to_records(df_comp),
+        "single_vs_agreement_table": _df_to_records(df_sva),
+        "equal_size_table": _df_to_records(df_eq),
+        "scenario_table": _df_to_records(df_scen),
+        "rank_sensitivity_table": _df_to_records(df_rsens),
+    }
 
-    return geojson
+    summary_path = docs_data / "summary.json"
+    summary_path.write_text(json.dumps(summary, indent=2), encoding="utf-8")
+
+    # 3. Copy plots to docs/img/
+    roc_src = root / config["paths"]["roc_pr_plot_png"]
+    trade_src = root / config["paths"]["tradeoff_plot_png"]
+    for src_img in [roc_src, trade_src]:
+        if src_img.exists():
+            shutil.copy2(src_img, docs_img / src_img.name)
+
+    print(f"✅ Exported {len(df_agree)} agreement sites -> {agree_gj_path.relative_to(root)}")
+    print(f"✅ Exported {len(df_ranked)} ranked sites -> {ranked_gj_path.relative_to(root)}")
+    print(f"✅ Exported {len(variants_records)} variants -> {variants_json_path.relative_to(root)}")
+    print(f"✅ Exported summary -> {summary_path.relative_to(root)}")
+    print(f"✅ Copied plots -> docs/img/")
+    return summary
 
 
-def export_for_dashboard(
-    pareto_df: pd.DataFrame,
-    lat_col: str = "lat",
-    lon_col: str = "lon",
-) -> None:
-    """
-    Export Pareto-optimal sites to both outputs/ and docs/data/ for the dashboard.
-
-    Saves two copies:
-      - outputs/recommended_sites.geojson (project record)
-      - docs/data/recommended_sites.geojson (served by GitHub Pages)
-    """
-    for path in [GEOJSON_PATH, DOCS_GEOJSON_PATH]:
-        df_to_geojson(pareto_df, lat_col=lat_col, lon_col=lon_col, output_path=path)
-
-    print(f"\n📍 {len(pareto_df)} sites exported for dashboard.")
-    print(f"   Open docs/index.html in a browser to view.")
+def main():
+    parser = argparse.ArgumentParser(description="Export dashboard GeoJSON, summary.json, and plots.")
+    parser.add_argument("--config", type=str, default="config.yaml", help="Path to config.yaml")
+    args = parser.parse_args()
+    cfg = load_config(Path(__file__).resolve().parent.parent / args.config)
+    export_dashboard_data(config=cfg)
 
 
-def create_placeholder_geojson() -> None:
-    """
-    Create a placeholder GeoJSON for Stage 0/1 so the dashboard renders something.
-    Uses approximate Karnataka coordinates (Dharwad district sub-watershed area).
-    """
-    import random
-    random.seed(42)
-
-    # Approximate centre of a typical Karnataka sub-watershed (placeholder)
-    # These are NOT real recommended sites — they are placeholder examples only
-    base_lat, base_lon = 15.35, 75.15
-
-    placeholder_sites = []
-    for i in range(5):
-        placeholder_sites.append({
-            "site_id":            i + 1,
-            "lat":                round(base_lat + random.uniform(-0.05, 0.05), 5),
-            "lon":                round(base_lon + random.uniform(-0.05, 0.05), 5),
-            "suitability_score":  round(random.uniform(0.65, 0.92), 3),
-            "storage_m3":         round(random.uniform(5000, 25000)),
-            "cost_proxy":         round(random.uniform(0.5, 3.5), 2),
-            "submergence_ha":     round(random.uniform(0.2, 2.5), 2),
-            "slope_deg":          round(random.uniform(4, 14), 1),
-            "annual_rainfall_mm": round(random.uniform(750, 1050)),
-            "note":               "⚠️ PLACEHOLDER — not a real recommended site",
-        })
-
-    df = pd.DataFrame(placeholder_sites)
-    export_for_dashboard(df)
-    print("\n⚠️  Placeholder GeoJSON created. Replace after Stage 7 with real results.")
+if __name__ == "__main__":
+    main()
