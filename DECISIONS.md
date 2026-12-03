@@ -401,7 +401,12 @@ Use exact brute-force non-dominated sorting (`NonDominatedSorting`) for the curr
 
 ## Stage 2 Decisions
 
-*(fill in after completing Stage 2)*
+### D-23: Stage 2 Real-Data Setup & Strict No-Guessing Guard (`src/real/setup_check.py`)
+
+- Added `real:` section in `config.yaml` for the Bhairasagara watershed (`Chikkaballapur District, Karnataka`) with `crs: EPSG:32643` (**ASSUMPTION - verify**), `aoi_buffer_m: 1000`, `stream_threshold_km2: 0.5` (**ASSUMPTION - verify**), `candidate_spacing_m: 100`, and `pour_point_lon/lat: null`.
+- All real-data files are isolated under `data/real/`, `outputs/real/`, and `docs/data/real/` so synthetic Stage 1b outputs are never overwritten.
+- `data/real/raw/` and `data/real/processed/` are gitignored; `data/real/tables/` remains tracked.
+- Added `validate_real_aoi_or_pour_point()` so the pipeline stops loudly whenever neither `data/real/raw/manual/aoi.geojson` nor `(pour_point_lon, pour_point_lat)` is provided — preventing any guessed coordinates.
 
 ---
 

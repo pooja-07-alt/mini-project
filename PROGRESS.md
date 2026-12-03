@@ -406,11 +406,19 @@ Status: SYNTHETIC - pipeline test, not a real finding.
 
 ---
 
-## Stage 2 — Study Area & Data Collection ⬜
+## Stage 2 — Study Area & Data Collection 🟡 In Progress
 
-**Date completed:** —
+### Step 1: Real-Data Config, `.gitignore`, Libraries & AOI Guard ✅
 
-*(fill in)*
+**Date completed:** 2026-12-03
+
+**What was done:**
+- Added `real:` section to `config.yaml` (`EPSG:32643`, `aoi_polygon_path`, `pour_point_lon/lat: null`, `aoi_buffer_m: 1000`, `stream_threshold_km2: 0.5`, `candidate_spacing_m: 100`).
+- Updated `.gitignore` to exclude `data/real/raw/` and `data/real/processed/` while keeping `data/real/tables/` tracked.
+- Added `pyproj>=3.6` and `requests>=2.31` to `requirements.txt` and installed geospatial dependencies (`rasterio`, `geopandas`, `shapely`, `pysheds`, `pyproj`, `requests`) in `venv`.
+- Created `src/real/setup_check.py` and `tests/test_stage2_step1.py`. Stopped as required because neither `data/real/raw/manual/aoi.geojson` nor `pour_point_lon/lat` is set yet.
+
+Documented Decision D-23 in `DECISIONS.md`.
 
 ---
 

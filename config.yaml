@@ -240,3 +240,22 @@ optimization:
     pop_sizes: [50, 100]
     n_gens_list: [40, 80]
     seed: 42
+
+# ── Stage 2+: Real-Data Study Area (Bhairasagara Watershed) ───────────────────
+real:
+  study_area_name: "Bhairasagara Watershed, Chikkaballapur District, Karnataka"
+  crs: "EPSG:32643"                 # UTM Zone 43N; ASSUMPTION - verify it matches the area
+  aoi_polygon_path: "data/real/raw/manual/aoi.geojson"
+  pour_point_lon: null              # WGS84 longitude (decimal degrees); set if no AOI polygon
+  pour_point_lat: null              # WGS84 latitude (decimal degrees); set if no AOI polygon
+  aoi_buffer_m: 1000                # Buffer around AOI bounding box for raster clipping (m)
+  stream_threshold_km2: 0.5         # ASSUMPTION - verify: contributing-area threshold for stream initiation
+  candidate_spacing_m: 100          # Spacing between sampled candidate points along stream lines (m)
+  paths:
+    raw_dir: "data/real/raw"
+    manual_dir: "data/real/raw/manual"
+    processed_dir: "data/real/processed"
+    tables_dir: "data/real/tables"
+    outputs_dir: "outputs/real"
+    docs_data_dir: "docs/data/real"
+    data_log_md: "data/real/DATA_LOG.md"

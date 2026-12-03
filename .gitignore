@@ -1,9 +1,12 @@
 # ─── Raw & processed data (large, not reproducible to share) ───────────────────
 data/raw/
 data/processed/
+data/real/raw/
+data/real/processed/
 
 # ─── Allow only the synthetic/small committed CSVs ───────────────────────────
 !data/tables/
+!data/real/tables/
 data/tables/*.tif
 data/tables/*.shp
 

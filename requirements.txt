@@ -9,6 +9,8 @@ geopandas>=0.14
 shapely>=2.0
 pysheds>=0.4
 fiona>=1.9
+pyproj>=3.6
+requests>=2.31
 
 # Machine Learning
 scikit-learn>=1.3
